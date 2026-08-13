@@ -17,6 +17,7 @@ from app.keyboards import (
     category_keyboard,
     contact_keyboard,
     date_keyboard,
+    flow_cancel_keyboard,
     gift_payment_keyboard,
     gift_purchase_keyboard,
     main_keyboard,
@@ -73,12 +74,12 @@ async def begin_client_request(
         await edit_or_answer(
             target,
             tr(user.language, "client_category"),
-            reply_markup=category_keyboard(names),
+            reply_markup=category_keyboard(names, user.language),
         )
     else:
         await target.answer(
             tr(user.language, "client_category"),
-            reply_markup=category_keyboard(names),
+            reply_markup=category_keyboard(names, user.language),
         )
 
 
@@ -103,7 +104,11 @@ async def client_category(
         "technology": "client_description_technology",
     }.get(code, "client_description")
     await callback.answer()
-    await edit_or_answer(callback, tr(user.language, prompt_key))
+    await edit_or_answer(
+        callback,
+        tr(user.language, prompt_key),
+        reply_markup=flow_cancel_keyboard(user.language),
+    )
 
 
 @router.message(ClientRequestFlow.description)
@@ -122,7 +127,10 @@ async def client_description(message: Message, state: FSMContext, session: Async
         description = "Видеоописание задачи"
         media.append({"type": "video_note", "file_id": message.video_note.file_id})
     else:
-        await message.answer(tr(user.language, "client_description"))
+        await message.answer(
+            tr(user.language, "client_description"),
+            reply_markup=flow_cancel_keyboard(user.language),
+        )
         return
     await state.update_data(description=description, media=media)
     await state.set_state(ClientRequestFlow.media)
@@ -196,7 +204,11 @@ async def client_area(callback: CallbackQuery, state: FSMContext, session: Async
     await callback.answer()
     if area == "custom":
         await state.set_state(ClientRequestFlow.custom_area)
-        await edit_or_answer(callback, tr(user.language, "client_custom_area"))
+        await edit_or_answer(
+            callback,
+            tr(user.language, "client_custom_area"),
+            reply_markup=flow_cancel_keyboard(user.language),
+        )
         return
     await state.update_data(area=area)
     await state.set_state(ClientRequestFlow.desired_date)
@@ -267,6 +279,7 @@ async def client_budget(callback: CallbackQuery, state: FSMContext, session: Asy
                 if data.get("category") == "flowers_gifts"
                 else "client_budget_amount",
             ),
+            reply_markup=flow_cancel_keyboard(user.language),
         )
         return
     await state.update_data(
@@ -283,7 +296,10 @@ async def client_budget_amount(message: Message, state: FSMContext, session: Asy
     try:
         amount = parse_euro_amount(message.text)
     except ValueError:
-        await message.answer(tr(user.language, "invalid_amount"))
+        await message.answer(
+            tr(user.language, "invalid_amount"),
+            reply_markup=flow_cancel_keyboard(user.language),
+        )
         return
     await state.update_data(budget_cents=amount, budget_note=None)
     await _advance_after_budget(message, state, user.language)
