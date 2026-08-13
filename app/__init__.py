@@ -1,0 +1,1 @@
+"""VEZDO Telegram bot package."""
