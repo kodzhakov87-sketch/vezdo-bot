@@ -27,3 +27,6 @@ jobs:
 
       - name: Run lint checks
         run: ruff check .
+
+      - name: Check deployment script syntax
+        run: bash -n scripts/deploy.sh
