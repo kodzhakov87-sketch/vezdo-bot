@@ -24,9 +24,10 @@ router = Router(name="common")
 
 
 @router.message(CommandStart())
-async def start(message: Message, session: AsyncSession) -> None:
+async def start(message: Message, state: FSMContext, session: AsyncSession) -> None:
     if message.from_user is None:
         return
+    await state.clear()
     await ensure_user(session, message.from_user)
     await message.answer(
         "Choose language / Izaberite jezik / Выберите язык", reply_markup=language_keyboard()
