@@ -56,3 +56,20 @@ user and installation path.
 
 Production changes should be made through a separate branch and Pull Request. Merge into `main`
 only after tests pass.
+
+After the initial server setup, install the one-command updater once:
+
+```bash
+chmod 750 /opt/vezdo-bot/scripts/deploy.sh
+ln -sf /opt/vezdo-bot/scripts/deploy.sh /usr/local/bin/update-vezdo
+```
+
+After a reviewed Pull Request is merged, deploy it with:
+
+```bash
+update-vezdo
+```
+
+The updater refuses tracked local changes, creates a consistent SQLite backup, fast-forwards only
+from `origin/main`, updates dependencies, restarts only `vezdo-bot.service`, and verifies that the
+service is running.
