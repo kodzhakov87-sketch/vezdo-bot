@@ -56,8 +56,21 @@ def main_keyboard(language: str) -> InlineKeyboardMarkup:
     return _inline(rows)
 
 
+def flow_cancel_keyboard(language: str) -> InlineKeyboardMarkup:
+    main_menu = {
+        "ru": "⬅️ Главное меню",
+        "me": "⬅️ Glavni meni",
+        "en": "⬅️ Main menu",
+    }[language]
+    return _inline([[(main_menu, "flow:cancel")]])
+
+
 def category_keyboard(
-    names: Mapping[str, str], *, prefix: str = "client_cat", selected: Iterable[str] = ()
+    names: Mapping[str, str],
+    language: str,
+    *,
+    prefix: str = "client_cat",
+    selected: Iterable[str] = (),
 ) -> InlineKeyboardMarkup:
     selected_set = set(selected)
     builder = InlineKeyboardBuilder()
@@ -65,6 +78,16 @@ def category_keyboard(
         mark = "✅ " if code in selected_set else ""
         builder.button(text=f"{mark}{name}", callback_data=f"{prefix}:{code}")
     builder.adjust(1)
+    builder.row(
+        InlineKeyboardButton(
+            text={
+                "ru": "⬅️ Главное меню",
+                "me": "⬅️ Glavni meni",
+                "en": "⬅️ Main menu",
+            }[language],
+            callback_data="flow:cancel",
+        )
+    )
     return builder.as_markup()
 
 
