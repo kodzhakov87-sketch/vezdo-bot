@@ -1,0 +1,19 @@
+[Unit]
+Description=VEZDO Telegram marketplace bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/vezdo-bot
+EnvironmentFile=/opt/vezdo-bot/.env
+ExecStart=/opt/vezdo-bot/.venv/bin/python main.py
+Restart=on-failure
+RestartSec=5
+User=vezdo
+Group=vezdo
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
