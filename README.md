@@ -13,6 +13,8 @@ Telegram marketplace MVP for local services in Budva and Bečići.
 - Russian, Montenegrin and English interfaces;
 - SQLite storage and optional Google Sheets synchronization;
 - automated tests and GitHub Actions checks.
+- German, Russian and English real-estate Mini App, catalog, property questions and search briefs;
+- separate durable lead storage, Telegram administrator notifications and delivery retries.
 
 Internal operating procedures, third-party contact details and legal drafts are stored separately
 from this source repository.
@@ -56,3 +58,7 @@ user and installation path.
 
 Production changes should be made through a separate branch and Pull Request. Merge into `main`
 only after tests pass.
+
+## Real-estate Mini App
+
+See [the real-estate setup and review guide](docs/real-estate.md).

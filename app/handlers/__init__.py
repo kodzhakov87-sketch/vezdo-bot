@@ -1,10 +1,11 @@
 from aiogram import Router
 
-from app.handlers import admin, client, common, parking, provider, tow_check
+from app.handlers import admin, client, common, estate, parking, provider, tow_check
 
 
 def build_root_router() -> Router:
     router = Router(name="root")
+    router.include_router(estate.router)
     router.include_router(common.router)
     router.include_router(client.router)
     router.include_router(parking.router)
