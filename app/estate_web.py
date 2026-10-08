@@ -16,6 +16,13 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.estate import CITIES, LeadStore, admin_message, validate_lead, validate_telegram_data
+from app.estate_catalog import (
+    MAX_PHOTO_BYTES,
+    CatalogConflict,
+    read_all,
+    save_photo,
+    save_property,
+)
 
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
@@ -34,6 +41,9 @@ class EstateSettings(BaseSettings):
     estate_host: str = "127.0.0.1"
     estate_port: int = 8088
     estate_trust_local_proxy: bool = False
+    estate_preview_catalog_path: Path = Path("data/estate-preview-properties.json")
+    estate_upload_path: Path = Path("data/estate-images")
+    estate_preview_upload_path: Path = Path("data/estate-preview-images")
 
     def recipients(self) -> list[int]:
         ids = [self.admin_chat_id] if self.admin_chat_id is not None else [int(x.strip()) for x in self.admin_ids.split(",") if x.strip()]
@@ -41,12 +51,7 @@ class EstateSettings(BaseSettings):
 
 
 def read_catalog(settings: EstateSettings) -> list[dict]:
-    path = WEB_DIR / "demo-properties.json" if settings.estate_demo else settings.estate_catalog_path
-    if not path.exists():
-        return []
-    items = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(items, list):
-        raise ValueError("Catalog must be an array")
+    items = read_all(settings, WEB_DIR)
     public = []
     identifiers = set()
     fields = {"id", "city", "place", "price", "area", "beds", "floor", "status", "parking", "features", "images", "title", "description", "costs", "updated_at"}
@@ -83,11 +88,11 @@ async def security_headers(request, handler):
     try:
         response = await handler(request)
     except web.HTTPException as exc:
-        response = exc
+        response = web.Response(status=exc.status, headers=exc.headers, body=exc.body)
     response.headers.update({
         "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
         "Cache-Control": "no-store" if request.path.startswith("/api/") else "no-cache",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     })
     return response
@@ -101,7 +106,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if urlparse(settings.estate_public_url).scheme != "https":
             raise ValueError("ESTATE_PUBLIC_URL must use HTTPS")
     store = LeadStore(settings.estate_database_path)
-    app = web.Application(middlewares=[security_headers], client_max_size=24 * 1024)
+    app = web.Application(middlewares=[security_headers], client_max_size=MAX_PHOTO_BYTES + 32 * 1024)
+    catalog_lock = asyncio.Lock()
     limiter: dict[str, deque] = defaultdict(deque)
 
     async def catalog(request):
@@ -113,6 +119,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         return web.json_response({"demo": settings.estate_demo, "properties": items})
 
     async def lead(request):
+        if request.content_length and request.content_length > 24 * 1024:
+            return web.json_response({"error": "request_too_large"}, status=413)
         if request.content_type != "application/json":
             return web.json_response({"error": "invalid_content_type"}, status=415)
         origin = request.headers.get("Origin")
@@ -162,6 +170,90 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     async def health(request):
         return web.json_response({"status": "ok"})
 
+    def require_admin(request):
+        origin = request.headers.get("Origin")
+        public = urlparse(settings.estate_public_url)
+        expected = f"{public.scheme}://{public.netloc}" if public.netloc else f"{request.scheme}://{request.host}"
+        if origin and origin != expected:
+            raise web.HTTPForbidden()
+        if settings.estate_demo:
+            # Demo editing is local only; it never authorizes a public preview visitor.
+            host = urlparse("//" + request.host).hostname
+            if request.remote in {"127.0.0.1", "::1"} and host in {"127.0.0.1", "localhost", "::1"}:
+                return
+        raw = request.headers.get("Authorization", "")
+        if not raw.startswith("Telegram "):
+            raise web.HTTPUnauthorized()
+        try:
+            user = validate_telegram_data(raw[len("Telegram "):], settings.bot_token.get_secret_value())
+        except ValueError as exc:
+            raise web.HTTPUnauthorized() from exc
+        admins = {int(x.strip()) for x in settings.admin_ids.split(",") if x.strip()}
+        if user["id"] not in admins:
+            raise web.HTTPForbidden()
+
+    async def admin_session(request):
+        try:
+            require_admin(request)
+        except (web.HTTPUnauthorized, web.HTTPForbidden):
+            return web.json_response({"admin": False})
+        return web.json_response({"admin": True, "demo": settings.estate_demo})
+
+    async def admin_catalog(request):
+        require_admin(request)
+        try:
+            items = await asyncio.to_thread(read_all, settings, WEB_DIR)
+        except (ValueError, OSError):
+            return web.json_response({"error": "catalog_unavailable"}, status=503)
+        return web.json_response({"properties": items})
+
+    async def admin_save(request):
+        require_admin(request)
+        if request.content_type != "application/json":
+            return web.json_response({"error": "invalid_content_type"}, status=415)
+        if request.content_length and request.content_length > 64 * 1024:
+            return web.json_response({"error": "request_too_large"}, status=413)
+        try:
+            value = await request.json()
+            async with catalog_lock:
+                item = await asyncio.to_thread(save_property, settings, WEB_DIR, value, request.match_info.get("id"))
+        except CatalogConflict:
+            return web.json_response({"error": "edit_conflict"}, status=409)
+        except KeyError:
+            return web.json_response({"error": "not_found"}, status=404)
+        except (ValueError, TypeError):
+            return web.json_response({"error": "invalid_property"}, status=400)
+        except OSError:
+            log.error("Unable to save estate catalog")
+            return web.json_response({"error": "temporarily_unavailable"}, status=503)
+        return web.json_response({"property": item}, status=201 if request.method == "POST" else 200)
+
+    async def admin_photo(request):
+        require_admin(request)
+        if request.content_type != "application/octet-stream":
+            return web.json_response({"error": "invalid_content_type"}, status=415)
+        if request.content_length and request.content_length > MAX_PHOTO_BYTES:
+            return web.json_response({"error": "photo_too_large"}, status=413)
+        content = bytearray()
+        async for chunk in request.content.iter_chunked(64 * 1024):
+            content.extend(chunk)
+            if len(content) > MAX_PHOTO_BYTES:
+                return web.json_response({"error": "photo_too_large"}, status=413)
+        try:
+            url = await asyncio.to_thread(save_photo, settings, bytes(content))
+        except ValueError:
+            return web.json_response({"error": "invalid_photo"}, status=400)
+        except OSError:
+            return web.json_response({"error": "temporarily_unavailable"}, status=503)
+        return web.json_response({"url": url}, status=201)
+
+    async def photo(request):
+        filename = request.match_info["filename"]
+        if not re.fullmatch(r"[a-f0-9]{32}\.jpg", filename):
+            raise web.HTTPNotFound()
+        directory = settings.estate_preview_upload_path if settings.estate_demo else settings.estate_upload_path
+        return web.FileResponse(directory / filename)
+
     async def outbox(application):
         async with ClientSession(timeout=ClientTimeout(total=20)) as session:
             while True:
@@ -191,6 +283,12 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.cleanup_ctx.append(lifecycle)
     app.router.add_get("/api/catalog", catalog)
     app.router.add_post("/api/leads", lead)
+    app.router.add_post("/api/admin/session", admin_session)
+    app.router.add_get("/api/admin/properties", admin_catalog)
+    app.router.add_post("/api/admin/properties", admin_save)
+    app.router.add_put("/api/admin/properties/{id}", admin_save)
+    app.router.add_post("/api/admin/photos", admin_photo)
+    app.router.add_get("/media/{filename}", photo)
     app.router.add_get("/health", health)
     app.router.add_get("/", index)
     app.router.add_static("/static/", WEB_DIR, show_index=False)

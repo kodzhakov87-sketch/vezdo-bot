@@ -14,6 +14,7 @@ Telegram marketplace MVP for local services in Budva and Bečići.
 - SQLite storage and optional Google Sheets synchronization;
 - automated tests and GitHub Actions checks.
 - German, Russian and English real-estate Mini App, catalog, property questions and search briefs;
+- admin property creation and editing, photo uploads, cover selection and publication status;
 - separate durable lead storage, Telegram administrator notifications and delivery retries.
 
 Internal operating procedures, third-party contact details and legal drafts are stored separately
