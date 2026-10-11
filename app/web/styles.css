@@ -60,3 +60,49 @@ html{color-scheme:light dark}body{margin:0;background:light-dark(#efeee8,#101b17
 #vz-preview .modal-close,#vz-preview .photo-magnify{box-shadow:0 2px 6px #0002}
 #vz-preview .photo-magnify,#vz-preview .image-toolbar button{display:inline-flex;align-items:center;justify-content:center}
 #vz-preview button:focus-visible{box-shadow:none}
+
+/* Adriatic welcome screen: live text and controls over a scenic image. */
+#vz-preview .phone{position:relative}
+#vz-preview .header-tools{display:flex;align-items:center;gap:16px}
+#vz-preview .header-note{display:none;font-size:13px;letter-spacing:1px;color:#d2d6ce;text-align:center}
+#vz-preview .header-browse{display:none}
+#vz-preview .logo .brand-m{display:inline-block;font-family:Georgia,serif;font-size:1em;padding:0 5px 0 8px;margin-left:4px;border:1px solid #dfbc7e;border-radius:9px;line-height:1.35;letter-spacing:1px;color:#eac78c}
+#vz-preview .landing{--accent:#dfbc7e}
+#vz-preview .landing::before{content:"";position:absolute;inset:0 0 auto;height:820px;background:linear-gradient(90deg,rgba(7,24,20,.83),rgba(7,24,20,.35) 62%,rgba(7,24,20,.12)),linear-gradient(0deg,#172320 0%,transparent 22%),url('/static/assets/adriatic-hero.jpg') center/cover;pointer-events:none}
+#vz-preview .landing header,#vz-preview .landing .content,#vz-preview .landing .demo{position:relative}
+#vz-preview .landing header{padding:32px 36px;color:#faf7ec}
+#vz-preview .landing .logo{font-size:32px;color:#faf7ec;letter-spacing:6px}
+#vz-preview .landing .subtitle{color:#cbd0ca;font-size:11px;letter-spacing:3px;margin-top:5px}
+#vz-preview .landing .header-note,#vz-preview .landing .header-browse{display:block}
+#vz-preview .landing header select{background:#ffffff08;color:#faf7ec;border-color:#ffffff40;width:74px}
+#vz-preview .landing header select option{background:#172320;color:#faf7ec}
+#vz-preview .landing .demo{border:0;color:#b9c4b9;background:#10241a50;font-size:11px}
+#vz-preview .landing .content{padding-left:36px;padding-right:36px}
+#vz-preview .landing-hero{min-height:650px;display:flex;align-items:flex-start;padding:75px 0 80px;position:relative;color:#faf6e8}
+#vz-preview .landing-copy{width:100%;max-width:880px}
+#vz-preview .landing-hero .eyebrow{color:#eac78c;font-size:13px;letter-spacing:4px;margin-top:0;display:flex;align-items:center;gap:20px}
+#vz-preview .landing-hero .eyebrow::before{content:"";width:40px;height:1px;background:#dfbc7e;flex:none}
+#vz-preview .landing-hero h1{font-size:clamp(42px,6.5vw,76px);line-height:1.08;letter-spacing:-1.5px;margin:26px 0;color:#fff6df}
+#vz-preview .landing-hero p{max-width:540px;font-size:23px;line-height:1.5;color:#ecefe6}
+#vz-preview .landing-actions{display:flex;gap:20px;margin-top:36px;max-width:720px}
+#vz-preview .landing-actions button{flex:1;min-height:64px;background:#142a23a6;border-color:#dfbc7e;color:#f8f4e9;font-size:18px;padding:15px 20px;border-radius:12px}
+#vz-preview .landing button.primary{background:linear-gradient(125deg,#ffe1aa,#b38a46);color:#172018;border:1px solid #efce95}
+#vz-preview .landing .header-browse{padding:10px 24px}
+@media(max-width:720px){
+#vz-preview .landing header{padding:22px 20px;gap:12px}
+#vz-preview .landing .logo{font-size:25px;letter-spacing:4px}
+#vz-preview .landing .subtitle{font-size:9px;letter-spacing:1.8px}
+#vz-preview .landing .header-note{display:none}
+#vz-preview .header-tools{gap:8px}
+#vz-preview .landing .header-browse{padding:8px 12px;font-size:13px}
+#vz-preview .landing header select{width:60px}
+#vz-preview .landing .content{padding-left:20px;padding-right:20px}
+#vz-preview .landing::before{height:780px;background-position:62% center}
+#vz-preview .landing-hero{min-height:610px;padding:60px 0}
+#vz-preview .landing-hero h1{font-size:clamp(40px,8vw,58px);letter-spacing:-1px}
+#vz-preview .landing-hero p{font-size:19px;max-width:420px}
+#vz-preview .landing-hero .eyebrow{font-size:10px;letter-spacing:2px;gap:12px}
+#vz-preview .landing-actions{flex-direction:column;gap:14px;max-width:400px;margin-top:30px}
+#vz-preview .landing-actions button{flex:none;min-height:56px;font-size:16px}
+}
+@media(max-width:380px){#vz-preview .landing .header-browse{display:none}#vz-preview .landing-hero h1{font-size:38px}}
