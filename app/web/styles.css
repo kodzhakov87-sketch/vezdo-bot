@@ -153,3 +153,13 @@ html{color-scheme:dark}body{background:#101f1b}
 #vz-preview .catalog-grid .listing .info{display:flex;flex-direction:column;flex:1}
 #vz-preview .catalog-grid .listing .info>button:last-child{margin-top:auto;align-self:stretch}
 #vz-preview .catalog-grid .listing .info .property-highlights{margin-bottom:24px}
+
+/* Invisible gallery hit areas must never obscure the photograph. */
+#vz-preview .property-dialog .hero .photo-open,
+#vz-preview .property-dialog .hero .photo-side{background:transparent;box-shadow:none}
+@media(hover:hover) and (pointer:fine){
+#vz-preview .property-dialog .hero .photo-open:not(:disabled):hover,
+#vz-preview .property-dialog .hero .photo-side:not(:disabled):hover{background:transparent;box-shadow:none;transform:none;border-color:transparent}
+}
+#vz-preview .property-dialog .hero .photo-open:not(:disabled):active,
+#vz-preview .property-dialog .hero .photo-side:not(:disabled):active{background:transparent;transform:none}
