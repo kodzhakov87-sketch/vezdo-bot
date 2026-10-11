@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import html
 import json
 import logging
+import os
 import re
 import sqlite3
 import time
-import html
-import os
 import uuid
 from collections import defaultdict, deque
 from pathlib import Path
@@ -18,7 +18,14 @@ from aiohttp import ClientSession, ClientTimeout, web
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.estate import CITIES, LANGUAGES, LeadStore, admin_message, validate_lead, validate_telegram_data
+from app.estate import (
+    CITIES,
+    LANGUAGES,
+    LeadStore,
+    admin_message,
+    validate_lead,
+    validate_telegram_data,
+)
 from app.estate_catalog import (
     MAX_PHOTO_BYTES,
     CatalogConflict,

@@ -1,8 +1,9 @@
 import pytest
 from aiohttp.test_utils import TestClient, TestServer
-from app.estate_catalog import validate_property, save_property
-from app.estate_web import WEB_DIR, create_app
 from test_estate_catalog import demo_settings, property_data
+
+from app.estate_catalog import save_property, validate_property
+from app.estate_web import WEB_DIR, create_app
 
 
 def test_optional_characteristics_and_six_languages():
