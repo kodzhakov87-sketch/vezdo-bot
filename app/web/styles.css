@@ -163,3 +163,6 @@ html{color-scheme:dark}body{background:#101f1b}
 }
 #vz-preview .property-dialog .hero .photo-open:not(:disabled):active,
 #vz-preview .property-dialog .hero .photo-side:not(:disabled):active{background:transparent;transform:none}
+
+/* Prices need unambiguous numerals, especially the digit one. */
+#vz-preview .price,#vz-preview .listing .price{font-family:Manrope,Arial,sans-serif;font-weight:500;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.5px;font-size:29px}
