@@ -43,3 +43,7 @@ html[dir=rtl] #vz-preview .landing-actions button,html[dir=rtl] #vz-preview .hea
 #vz-preview .card-photo-arrow.previous{left:10px}#vz-preview .card-photo-arrow.next{right:10px}
 #vz-preview .card-photo-arrow:hover{transform:translateY(-50%);background:#101f1b88}
 #vz-preview .card-photo-counter{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#101f1b99;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px;pointer-events:none;direction:ltr}
+
+#vz-preview .gallery-track{position:absolute;inset:0;visibility:hidden;pointer-events:none;z-index:1;will-change:transform}
+#vz-preview .gallery-track>img{position:absolute;top:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;user-select:none;-webkit-user-drag:none}
+#vz-preview .hero .photo-open,#vz-preview .hero .photo-side,#vz-preview .hero .photo-magnify,#vz-preview .hero .photo-counter{z-index:2}
