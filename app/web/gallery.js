@@ -45,7 +45,7 @@ root.addEventListener('click',e=>{
   const button=e.target.closest('[data-gallery-step]');if(button){e.preventDefault();e.stopImmediatePropagation();stepCard(button.closest('.listing'),Number(button.dataset.galleryStep));}
 },true);
 root.addEventListener('pointerdown',e=>{
-  if(e.button!==0||e.target.closest('.heart,.photo-side,.photo-magnify,[data-gallery-step]'))return;
+  if(e.pointerType==='touch'||e.button!==0||e.target.closest('.heart,.photo-side,.photo-magnify,[data-gallery-step]'))return;
   const area=e.target.closest('.listing .picture,.homehero .hero');if(!area)return;
   galleryGesture={area,x:e.clientX,y:e.clientY,id:e.pointerId};
 });
@@ -55,12 +55,34 @@ root.addEventListener('pointermove',e=>{
   if(Math.abs(dx)>Math.abs(dy)*1.5&&Math.abs(dx)>12)e.preventDefault();
 });
 root.addEventListener('pointerup',e=>{
-  const g=galleryGesture;galleryGesture=null;if(!g||g.id!==e.pointerId)return;
+  const g=galleryGesture;if(g?.touch)return;galleryGesture=null;if(!g||g.touch||g.id!==e.pointerId)return;
   const dx=e.clientX-g.x,dy=e.clientY-g.y;
   if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;
   galleryClickUntil=performance.now()+600;
   const card=g.area.closest('.listing');if(card)stepCard(card,dx<0?1:-1);else setDetailPhoto(photoIndex+(dx<0?1:-1));
 });
-root.addEventListener('pointercancel',()=>galleryGesture=null);
+root.addEventListener('pointercancel',()=>{if(!galleryGesture?.touch)galleryGesture=null;});
 new MutationObserver(prepareCardGalleries).observe(root,{childList:true,subtree:true});
 prepareCardGalleries();
+
+root.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1||e.target.closest('.heart,.photo-side,.photo-magnify,[data-gallery-step]')){galleryGesture=null;return;}
+  const area=e.target.closest('.listing .picture,.homehero .hero');if(!area)return;
+  const touch=e.touches[0];galleryGesture={area,x:touch.clientX,y:touch.clientY,id:touch.identifier,touch:true};
+},{passive:true});
+root.addEventListener('touchmove',e=>{
+  const g=galleryGesture;if(!g?.touch)return;
+  if(e.touches.length!==1){galleryGesture=null;return;}
+  const touch=e.touches[0],dx=touch.clientX-g.x,dy=touch.clientY-g.y;
+  if(Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5&&e.cancelable)e.preventDefault();
+},{passive:false});
+root.addEventListener('touchend',e=>{
+  const g=galleryGesture;if(!g?.touch)return;galleryGesture=null;
+  const touch=Array.from(e.changedTouches).find(t=>t.identifier===g.id);if(!touch)return;
+  const dx=touch.clientX-g.x,dy=touch.clientY-g.y;
+  if(Math.abs(dx)<35||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  galleryClickUntil=performance.now()+600;
+  if(e.cancelable)e.preventDefault();
+  const card=g.area.closest('.listing');if(card)stepCard(card,dx<0?1:-1);else setDetailPhoto(photoIndex+(dx<0?1:-1));
+},{passive:false});
+root.addEventListener('touchcancel',()=>galleryGesture=null,{passive:true});
