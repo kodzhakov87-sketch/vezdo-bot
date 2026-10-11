@@ -130,7 +130,7 @@ def validate_lead(payload: dict, valid_properties: set[str]) -> dict:
         raise ValueError("Message is required")
     property_id = payload.get("property_id", "")
     service = payload.get("service", "")
-    if kind in {"question", "viewing"} and property_id not in valid_properties:
+    if (kind in {"question", "viewing"} or (kind == "service" and property_id)) and property_id not in valid_properties:
         raise ValueError("Property is no longer available")
     if kind == "service" and service not in {"video", "inspection", "custom"}:
         raise ValueError("Invalid service")
@@ -145,7 +145,7 @@ def validate_lead(payload: dict, valid_properties: set[str]) -> dict:
         if value:
             source[key] = value
     return {"kind": kind, "language": language, "answers": clean, "consent": True,
-            "property_id": property_id if kind in {"question", "viewing"} else "",
+            "property_id": property_id if kind in {"question", "viewing", "service"} else "",
             "service": service if kind == "service" else "", "attribution": source}
 
 

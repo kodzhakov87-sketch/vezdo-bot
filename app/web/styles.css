@@ -166,3 +166,22 @@ html{color-scheme:dark}body{background:#101f1b}
 
 /* Prices need unambiguous numerals, especially the digit one. */
 #vz-preview .price,#vz-preview .listing .price{font-family:Manrope,Arial,sans-serif;font-weight:500;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.5px;font-size:29px}
+
+/* Rounded floating navigation and legible property overlays. */
+#vz-preview nav{width:min(calc(100% - 24px),1280px);bottom:12px;border:1px solid #d8b77a30;border-radius:22px;padding:8px;box-shadow:0 4px 16px #0002}
+#vz-preview .property-dialog{background:rgb(18 40 33 / 88%);backdrop-filter:blur(6px)}
+#vz-preview .property-services{margin-top:14px}
+#vz-preview .property-services summary{list-style:none;cursor:pointer;text-align:center;font-size:14px;border:1px solid #d8b77a65;border-radius:13px;padding:13px 16px;background:#d8b77a0c;transition:background-color .3s,border-color .3s}
+#vz-preview .property-services summary::-webkit-details-marker{display:none}
+#vz-preview .property-services summary::after{content:' +';margin-left:8px;color:#d8b77a}
+#vz-preview .property-services[open] summary::after{content:' −'}
+#vz-preview .property-service-options{padding:4px 10px 0}
+#vz-preview .property-service-options .note{text-align:center}
+#vz-preview .property-services summary:focus-visible{outline:2px solid #f1d7a5;outline-offset:3px}
+#vz-preview .property-services summary:hover{background:#d8b77a18;border-color:#d8b77a}
+#vz-preview .inquiry-property{padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin:12px 0;background:var(--panel);font-size:14px}
+@media(max-width:720px){#vz-preview nav{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 16px);border-radius:18px}}
+@media(prefers-reduced-motion:reduce){#vz-preview .property-services summary{transition:none}}
+
+#vz-preview .catalog-grid .listing .card-actions{margin-top:auto}
+#vz-preview .card-actions .card-services{min-height:36px;font-size:13px;margin-top:8px;padding:6px 12px;color:#d8b77a;background:transparent;border-color:#d8b77a30}

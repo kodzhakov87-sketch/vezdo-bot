@@ -153,3 +153,16 @@ async def test_origin_and_rate_limit(tmp_path):
         for _ in range(10):
             assert (await client.post("/api/leads", json=payload(), headers={"Origin": "https://estate.example"})).status == 201
         assert (await client.post("/api/leads", json=payload())).status == 429
+
+
+def test_property_service_preserves_object_in_admin_request():
+    p = payload()
+    p.update(kind="service", service="inspection", property_id="VZ-001")
+    p["answers"]["message"] = "Please inspect the terrace."
+    clean = validate_lead(p, {"VZ-001"})
+    assert clean["property_id"] == "VZ-001"
+    assert "VZ-001" in "\n".join(admin_message("ABC", clean))
+    with pytest.raises(ValueError):
+        validate_lead(p, set())
+    p["property_id"] = ""
+    assert validate_lead(p, set())["property_id"] == ""
