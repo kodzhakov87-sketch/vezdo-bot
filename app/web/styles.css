@@ -145,3 +145,11 @@ html{color-scheme:dark}body{background:#101f1b}
 #vz-preview .landing-hero .eyebrow,#vz-preview .landing-hero h1,#vz-preview .landing-hero p,#vz-preview .landing-actions{animation:none!important}
 #vz-preview button:not(:disabled):hover,#vz-preview button:not(:disabled):active,#vz-preview .listing:hover,#vz-preview .listing:focus-within,#vz-preview .listing .property-photo img,#vz-preview button:hover .button-arrow{transform:none!important}
 }
+
+/* Let each row stretch naturally and keep the detail action at its base. */
+#vz-preview .catalog-grid{align-items:stretch}
+#vz-preview .catalog-grid .listing{display:flex;flex-direction:column}
+#vz-preview .catalog-grid .listing .picture{flex:none}
+#vz-preview .catalog-grid .listing .info{display:flex;flex-direction:column;flex:1}
+#vz-preview .catalog-grid .listing .info>button:last-child{margin-top:auto;align-self:stretch}
+#vz-preview .catalog-grid .listing .info .property-highlights{margin-bottom:24px}
