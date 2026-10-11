@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl
 
 LANGUAGES = {"de", "ru", "en"}
-CITIES = {"any", "budva", "tivat", "kotor", "bar", "herceg-novi"}
+CITIES = {"any", "budva", "tivat", "kotor", "bar", "herceg-novi", "becici", "rafailovici", "przno", "sveti-stefan", "petrovac", "buljarica", "rezevici", "dobrota", "prcanj", "stoliv", "perast", "risan", "orahovac", "bigova", "lustica", "krasici", "radovici", "donja-lastva", "igalo", "meljine", "zelenika", "kumbor", "djenovici", "baosici", "bijela", "kamenari", "sutomore", "canj", "dobra-voda", "utjeha", "ulcinj", "donji-stoj", "ada-bojana", "zabljak", "durmitor", "kolasin", "mojkovac", "pluzine", "savnik", "plav", "gusinje"}
 ENUMS = {
     "purpose": {"living", "holiday", "investment"},
     "city": CITIES,

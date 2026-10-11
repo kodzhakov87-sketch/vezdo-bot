@@ -127,3 +127,10 @@ async def test_production_editing_requires_verified_admin_not_a_buyer(tmp_path):
         response = await client.post("/api/admin/properties", json=property_data(), headers=auth_header(42))
         assert response.status == 201
         assert (await (await client.get("/api/admin/properties", headers=auth_header(42))).json())["properties"]
+
+
+@pytest.mark.parametrize("city", ["becici", "petrovac", "ulcinj", "zabljak", "durmitor", "kolasin"])
+def test_extended_locations_can_be_saved(city):
+    value = property_data()
+    value["city"] = city
+    assert validate_property(value)["city"] == city
