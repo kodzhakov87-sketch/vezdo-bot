@@ -42,3 +42,16 @@ html{color-scheme:light dark}body{margin:0;background:light-dark(#efeee8,#101b17
 #vz-preview .listing,#vz-preview .listing .property-photo img{transition:none}
 #vz-preview .listing:hover,#vz-preview .listing:focus-within,#vz-preview .listing:hover .property-photo img,#vz-preview .listing:focus-within .property-photo img{transform:none}
 }
+
+/* Consistent button feedback, without moving neighbouring controls. */
+#vz-preview button{transition:transform .24s cubic-bezier(.2,.7,.2,1),box-shadow .24s ease,background .24s ease}
+#vz-preview button:focus-visible{outline:1px solid var(--accent,#d4b477);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){
+#vz-preview button:not(:disabled):hover{transform:scale(1.035);box-shadow:0 0 0 1px var(--accent,#d4b477),0 4px 14px #0002}
+#vz-preview .property-photo:hover{transform:none;box-shadow:inset 0 0 0 1px var(--accent,#d4b477)}
+#vz-preview .photo-open:hover,#vz-preview .hero .photo-side:hover{transform:none;box-shadow:inset 0 0 0 1px var(--accent,#d4b477)}
+}
+@media(prefers-reduced-motion:reduce){
+#vz-preview button{transition:none}
+#vz-preview button:not(:disabled):hover{transform:none}
+}
