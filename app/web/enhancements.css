@@ -36,3 +36,10 @@ html[dir=rtl] #vz-preview .landing-copy,html[dir=rtl] #vz-preview .info,html[dir
 html[dir=rtl] #vz-preview .landing::before{background:linear-gradient(90deg,#081c17eb,#081c17a8 48%,#081c1722),linear-gradient(0deg,#101f1b,transparent 15%),url('/static/assets/adriatic-hero.webp') center/cover}
 html[dir=rtl] #vz-preview .landing-actions{direction:ltr}
 html[dir=rtl] #vz-preview .landing-actions button,html[dir=rtl] #vz-preview .header-note,html[dir=rtl] #vz-preview .language-menu{direction:rtl}
+
+#vz-preview .listing .picture,#vz-preview .homehero .hero{touch-action:pan-y}
+#vz-preview .property-photo img,#vz-preview .hero>img{user-select:none;-webkit-user-drag:none}
+#vz-preview .card-photo-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:40px;min-height:40px;padding:0;z-index:3;background:#101f1b55;border:1px solid #ffffff40;color:#fff;font-size:28px;border-radius:10px;box-shadow:none}
+#vz-preview .card-photo-arrow.previous{left:10px}#vz-preview .card-photo-arrow.next{right:10px}
+#vz-preview .card-photo-arrow:hover{transform:translateY(-50%);background:#101f1b88}
+#vz-preview .card-photo-counter{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#101f1b99;color:#fff;padding:3px 9px;border-radius:20px;font-size:12px;pointer-events:none;direction:ltr}

@@ -33,6 +33,7 @@ from app.estate_catalog import (
     save_photo,
     save_property,
 )
+from app.estate_images import display_photo
 
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
@@ -102,7 +103,7 @@ async def security_headers(request, handler):
         response = web.Response(status=exc.status, headers=exc.headers, body=exc.body)
     response.headers.update({
         "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
-        "Cache-Control": "no-store" if request.path.startswith("/api/") else "no-cache",
+        "Cache-Control": "public, max-age=31536000, immutable" if request.path.startswith("/media/") and response.status == 200 else "no-store" if request.path.startswith("/api/") else "no-cache",
         "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; font-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     })
@@ -351,7 +352,18 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if not re.fullmatch(r"[a-f0-9]{32}\.jpg", filename):
             raise web.HTTPNotFound()
         directory = settings.estate_preview_upload_path if settings.estate_demo else settings.estate_upload_path
-        return web.FileResponse(directory / filename)
+        source = directory / filename
+        if not source.is_file():
+            raise web.HTTPNotFound()
+        if "w" in request.query:
+            try:
+                width = int(request.query["w"])
+                if width not in {240, 640, 1280}:
+                    raise ValueError()
+            except ValueError:
+                raise web.HTTPBadRequest() from None
+            source = await asyncio.to_thread(display_photo, source, width)
+        return web.FileResponse(source, headers={"Content-Type": "image/webp" if source.suffix == ".webp" else "image/jpeg"})
 
     async def outbox(application):
         async with ClientSession(timeout=ClientTimeout(total=20)) as session:
