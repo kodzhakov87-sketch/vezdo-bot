@@ -26,3 +26,19 @@ html{color-scheme:light dark}body{margin:0;background:light-dark(#efeee8,#101b17
 #vz-preview .photo-magnify svg,#vz-preview .zoom-toolbar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;vertical-align:middle}
 
 #vz-preview .map-dialog{width:min(760px,calc(100% - 24px));max-height:88dvh}#vz-preview .map-body{padding:24px}#vz-preview .map-body h2{margin-top:6px;padding-right:45px}#vz-preview .map-body iframe{display:block;width:100%;height:min(55dvh,460px);border:0;border-radius:12px;background:#eef0e8;margin-top:16px}@media(max-width:600px){#vz-preview .map-body{padding:20px 14px}}
+
+/* A quiet gold accent keeps the original wordmark recognisable. */
+#vz-preview .logo .brand-m{color:var(--accent);font-size:.9em;font-weight:400;letter-spacing:3px;margin-left:1px}
+#vz-preview .listing{transition:transform .32s cubic-bezier(.2,.7,.2,1),box-shadow .32s ease,border-color .32s ease}
+#vz-preview .listing .picture{overflow:hidden}
+#vz-preview .listing .property-photo img{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+#vz-preview .listing:focus-within{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 28px #0002}
+#vz-preview .listing:focus-within .property-photo img{transform:scale(1.03)}
+@media(hover:hover) and (pointer:fine){
+#vz-preview .listing:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 12px 28px #0002}
+#vz-preview .listing:hover .property-photo img{transform:scale(1.03)}
+}
+@media(prefers-reduced-motion:reduce){
+#vz-preview .listing,#vz-preview .listing .property-photo img{transition:none}
+#vz-preview .listing:hover,#vz-preview .listing:focus-within,#vz-preview .listing:hover .property-photo img,#vz-preview .listing:focus-within .property-photo img{transform:none}
+}
