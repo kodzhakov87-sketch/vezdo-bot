@@ -155,14 +155,14 @@ html{color-scheme:dark}body{background:#101f1b}
 #vz-preview .catalog-grid .listing .info .property-highlights{margin-bottom:24px}
 
 /* Invisible gallery hit areas must never obscure the photograph. */
-#vz-preview .property-dialog .hero .photo-open,
-#vz-preview .property-dialog .hero .photo-side{background:transparent;box-shadow:none}
+#vz-preview .hero .photo-open,
+#vz-preview .hero .photo-side{background:transparent;box-shadow:none;border:0;border-radius:0}
 @media(hover:hover) and (pointer:fine){
-#vz-preview .property-dialog .hero .photo-open:not(:disabled):hover,
-#vz-preview .property-dialog .hero .photo-side:not(:disabled):hover{background:transparent;box-shadow:none;transform:none;border-color:transparent}
+#vz-preview .hero .photo-open:not(:disabled):hover,
+#vz-preview .hero .photo-side:not(:disabled):hover{background:transparent;box-shadow:none;transform:none;border-color:transparent}
 }
-#vz-preview .property-dialog .hero .photo-open:not(:disabled):active,
-#vz-preview .property-dialog .hero .photo-side:not(:disabled):active{background:transparent;transform:none}
+#vz-preview .hero .photo-open:not(:disabled):active,
+#vz-preview .hero .photo-side:not(:disabled):active{background:transparent;transform:none}
 
 /* Prices need unambiguous numerals, especially the digit one. */
 #vz-preview .price,#vz-preview .listing .price{font-family:Manrope,Arial,sans-serif;font-weight:500;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.5px;font-size:29px}
