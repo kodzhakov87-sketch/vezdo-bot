@@ -185,3 +185,5 @@ html{color-scheme:dark}body{background:#101f1b}
 
 #vz-preview .catalog-grid .listing .card-actions{margin-top:auto}
 #vz-preview .card-actions .card-services{min-height:36px;font-size:13px;margin-top:8px;padding:6px 12px;color:#d8b77a;background:transparent;border-color:#d8b77a30}
+
+#vz-preview .listing[data-property]{cursor:pointer}
