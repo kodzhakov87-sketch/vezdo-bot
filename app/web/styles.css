@@ -43,66 +43,105 @@ html{color-scheme:light dark}body{margin:0;background:light-dark(#efeee8,#101b17
 #vz-preview .listing:hover,#vz-preview .listing:focus-within,#vz-preview .listing:hover .property-photo img,#vz-preview .listing:focus-within .property-photo img{transform:none}
 }
 
-/* Consistent button feedback, without moving neighbouring controls. */
-#vz-preview button{text-align:center;vertical-align:middle;transition:border-color .18s ease,background-color .18s ease}
-#vz-preview button:focus-visible{outline:1px solid var(--accent,#d4b477);outline-offset:2px}
-@media(hover:hover) and (pointer:fine){
-#vz-preview button:not(:disabled):hover{transform:none;border-color:var(--accent,#d4b477);box-shadow:0 0 0 1px var(--accent,#d4b477)}
-#vz-preview .property-photo:hover{transform:none;box-shadow:inset 0 0 0 1px var(--accent,#d4b477)}
-#vz-preview .photo-open:hover,#vz-preview .hero .photo-side:hover{transform:none;box-shadow:inset 0 0 0 1px var(--accent,#d4b477)}
-}
-@media(prefers-reduced-motion:reduce){
-#vz-preview button{transition:none}
-#vz-preview button:not(:disabled):hover{transform:none}
-}
-
-#vz-preview button.link{text-align:center}
-#vz-preview .modal-close,#vz-preview .photo-magnify{box-shadow:0 2px 6px #0002}
-#vz-preview .photo-magnify,#vz-preview .image-toolbar button{display:inline-flex;align-items:center;justify-content:center}
-#vz-preview button:focus-visible{box-shadow:none}
-
-/* Adriatic welcome screen: live text and controls over a scenic image. */
-#vz-preview .phone{position:relative}
-#vz-preview .header-tools{display:flex;align-items:center;gap:16px}
-#vz-preview .header-note{display:none;font-size:13px;letter-spacing:1px;color:#d2d6ce;text-align:center}
+/* VEZDO M design system: typography, restrained gold and stable controls. */
+html{color-scheme:dark}body{background:#101f1b}
+#vz-preview .phone{--paper:#101f1b;--ink:#f5f0e6;--soft:#c4cec8;--panel:#192c26;--line:#d8b77a38;--accent:#d8b77a;position:relative;max-width:none;font-family:Manrope,Arial,sans-serif;font-size:17px;background:var(--paper)}
+#vz-preview .content{max-width:1280px;margin:auto;padding:24px 44px 120px}
+#vz-preview header{max-width:1280px;margin:auto;padding:28px 44px;position:relative;z-index:1}
+#vz-preview .header-tools{display:flex;align-items:center;gap:18px;flex:none}
+#vz-preview .header-note{display:none;font-size:12px;letter-spacing:1px;color:var(--soft);text-align:center}
 #vz-preview .header-browse{display:none}
-#vz-preview .logo .brand-m{display:inline-block;font-family:Georgia,serif;font-size:1em;padding:0 5px 0 8px;margin-left:4px;border:1px solid #dfbc7e;border-radius:9px;line-height:1.35;letter-spacing:1px;color:#eac78c}
-#vz-preview .landing{--accent:#dfbc7e}
-#vz-preview .landing::before{content:"";position:absolute;inset:0 0 auto;height:820px;background:linear-gradient(90deg,rgba(7,24,20,.83),rgba(7,24,20,.35) 62%,rgba(7,24,20,.12)),linear-gradient(0deg,#172320 0%,transparent 22%),url('/static/assets/adriatic-hero.jpg') center/cover;pointer-events:none}
-#vz-preview .landing header,#vz-preview .landing .content,#vz-preview .landing .demo{position:relative}
-#vz-preview .landing header{padding:32px 36px;color:#faf7ec}
-#vz-preview .landing .logo{font-size:32px;color:#faf7ec;letter-spacing:6px}
-#vz-preview .landing .subtitle{color:#cbd0ca;font-size:11px;letter-spacing:3px;margin-top:5px}
-#vz-preview .landing .header-note,#vz-preview .landing .header-browse{display:block}
-#vz-preview .landing header select{background:#ffffff08;color:#faf7ec;border-color:#ffffff40;width:74px}
-#vz-preview .landing header select option{background:#172320;color:#faf7ec}
-#vz-preview .landing .demo{border:0;color:#b9c4b9;background:#10241a50;font-size:11px}
-#vz-preview .landing .content{padding-left:36px;padding-right:36px}
-#vz-preview .landing-hero{min-height:650px;display:flex;align-items:flex-start;padding:75px 0 80px;position:relative;color:#faf6e8}
-#vz-preview .landing-copy{width:100%;max-width:880px}
-#vz-preview .landing-hero .eyebrow{color:#eac78c;font-size:13px;letter-spacing:4px;margin-top:0;display:flex;align-items:center;gap:20px}
-#vz-preview .landing-hero .eyebrow::before{content:"";width:40px;height:1px;background:#dfbc7e;flex:none}
-#vz-preview .landing-hero h1{font-size:clamp(42px,6.5vw,76px);line-height:1.08;letter-spacing:-1.5px;margin:26px 0;color:#fff6df}
-#vz-preview .landing-hero p{max-width:540px;font-size:23px;line-height:1.5;color:#ecefe6}
-#vz-preview .landing-actions{display:flex;gap:20px;margin-top:36px;max-width:720px}
-#vz-preview .landing-actions button{flex:1;min-height:64px;background:#142a23a6;border-color:#dfbc7e;color:#f8f4e9;font-size:18px;padding:15px 20px;border-radius:12px}
-#vz-preview .landing button.primary{background:linear-gradient(125deg,#ffe1aa,#b38a46);color:#172018;border:1px solid #efce95}
-#vz-preview .landing .header-browse{padding:10px 24px}
-@media(max-width:720px){
-#vz-preview .landing header{padding:22px 20px;gap:12px}
-#vz-preview .landing .logo{font-size:25px;letter-spacing:4px}
-#vz-preview .landing .subtitle{font-size:9px;letter-spacing:1.8px}
-#vz-preview .landing .header-note{display:none}
-#vz-preview .header-tools{gap:8px}
-#vz-preview .landing .header-browse{padding:8px 12px;font-size:13px}
-#vz-preview .landing header select{width:60px}
-#vz-preview .landing .content{padding-left:20px;padding-right:20px}
-#vz-preview .landing::before{height:780px;background-position:62% center}
-#vz-preview .landing-hero{min-height:610px;padding:60px 0}
-#vz-preview .landing-hero h1{font-size:clamp(40px,8vw,58px);letter-spacing:-1px}
-#vz-preview .landing-hero p{font-size:19px;max-width:420px}
-#vz-preview .landing-hero .eyebrow{font-size:10px;letter-spacing:2px;gap:12px}
-#vz-preview .landing-actions{flex-direction:column;gap:14px;max-width:400px;margin-top:30px}
-#vz-preview .landing-actions button{flex:none;min-height:56px;font-size:16px}
+#vz-preview .logo{color:#f5f0e6;font-weight:400;font-size:30px;letter-spacing:6px;white-space:nowrap}
+#vz-preview .logo .brand-m{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:1.1em;width:1.25em;height:1.25em;margin-left:5px;line-height:1;padding:0;letter-spacing:0;color:#d8b77a;border:1px solid #d8b77a;border-radius:11px}
+#vz-preview .subtitle{color:var(--soft);font-size:11px;letter-spacing:3px;margin-top:7px}
+#vz-preview h1,#vz-preview h2,#vz-preview h3,#vz-preview .price{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500}
+#vz-preview h2{font-size:36px}#vz-preview h3{font-size:25px}#vz-preview .price{font-size:34px}
+#vz-preview button{font-family:Manrope,Arial,sans-serif;font-size:15px;line-height:1.5;text-align:center;vertical-align:middle;border:1px solid var(--line);border-radius:13px;cursor:pointer;transform-origin:center;transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s cubic-bezier(.22,1,.36,1),border-color .32s ease,background-color .32s ease;box-shadow:none}
+#vz-preview button:disabled{cursor:default}
+#vz-preview button.primary{background:linear-gradient(180deg,#f1d7a5,#d8b77a);color:#101f1b;border-color:#e8cc97;font-weight:600}
+#vz-preview button.link{border:1px solid transparent;text-align:center;padding:8px 10px}
+#vz-preview .button-arrow{display:inline-block;margin-left:14px;transition:transform .32s cubic-bezier(.22,1,.36,1)}
+#vz-preview button:focus-visible,#vz-preview input:focus-visible,#vz-preview select:focus-visible,#vz-preview textarea:focus-visible,#vz-preview .map-link:focus-visible{outline:2px solid #f1d7a5;outline-offset:4px}
+#vz-preview button:not(:disabled):active{transform:scale(.985)}
+#vz-preview .chips .active,#vz-preview .option.chosen{background:#d8b77a1c;color:var(--ink);border-color:#d8b77a}
+#vz-preview .chips button,#vz-preview .option{transition:transform .32s cubic-bezier(.22,1,.36,1),border-color .32s,background-color .32s,box-shadow .32s}
+#vz-preview select,#vz-preview input,#vz-preview textarea{font-family:Manrope,Arial,sans-serif;font-size:16px;border-color:var(--line);transition:border-color .3s,background-color .3s}
+#vz-preview .property-highlights li{background:#d8b77a12;color:#e4d4b7;border:1px solid #d8b77a20}
+#vz-preview .property-dialog,#vz-preview .image-dialog{font-family:Manrope,Arial,sans-serif}
+#vz-preview .property-dialog{--ink:#f5f0e6;--soft:#c4cec8;--accent:#d8b77a}
+#vz-preview .modal-close,#vz-preview .photo-magnify{display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px #0002;border-radius:50%}
+#vz-preview .image-toolbar button{display:inline-flex;align-items:center;justify-content:center}
+#vz-preview button[data-action^="adminremove"]{color:#efb5aa;border-color:#bc716c70;background:#bc716c12}
+#vz-preview .admin-property{padding:16px 0;border-bottom:1px solid var(--line)}
+#vz-preview .admin-mode h2{font-family:Manrope,Arial,sans-serif;font-size:26px}
+#vz-preview .admin-mode h3{font-family:Manrope,Arial,sans-serif;font-size:18px}
+#vz-preview .admin-property h3{font-family:Manrope,Arial,sans-serif;font-size:17px}
+#vz-preview nav{width:min(100%,1280px);background:#192c26f5;backdrop-filter:blur(8px)}
+#vz-preview nav button{border:1px solid transparent;font-size:13px}
+#vz-preview nav button.active{background:#d8b77a12;color:#f1d7a5;border-color:#d8b77a38}
+#vz-preview .listing{box-shadow:none;border-color:var(--line)}
+#vz-preview .listing .info{padding:22px}
+#vz-preview .listing h3{font-size:25px;line-height:1.2}
+#vz-preview .listing .property-photo{border-radius:0}
+#vz-preview .listing:focus-within{box-shadow:0 6px 18px #0002}
+@media(hover:hover) and (pointer:fine){
+#vz-preview button:not(:disabled):hover{transform:scale(1.035);border-color:#f1d7a5;box-shadow:0 0 0 1px #d8b77a70,0 0 9px #d8b77a18;background-color:#263b31}
+#vz-preview button.primary:not(:disabled):hover{background:linear-gradient(180deg,#f6dfb5,#e1c18a);color:#101f1b}
+#vz-preview button:not(:disabled):hover .button-arrow{transform:translateX(4px)}
+#vz-preview .modal-close:hover,#vz-preview .photo-magnify:hover{background:#fff3db;color:#193c33}
+#vz-preview .property-photo:hover,#vz-preview .photo-open:hover,#vz-preview .hero .photo-side:hover{background-color:transparent;box-shadow:inset 0 0 0 1px #d8b77a70}
+#vz-preview button[data-action^="adminremove"]:hover{border-color:#efb5aa;background:#bc716c24;box-shadow:0 0 0 1px #bc716c30}
+#vz-preview .listing:hover{border-color:#d8b77a;box-shadow:0 6px 18px #0002}
 }
-@media(max-width:380px){#vz-preview .landing .header-browse{display:none}#vz-preview .landing-hero h1{font-size:38px}}
+#vz-preview button:not(:disabled):active{transform:scale(.985)}
+/* Full-width welcome photograph; only the text side is shaded strongly. */
+#vz-preview .landing{--welcome-height:max(780px,100svh)}
+#vz-preview .landing::before{content:"";position:absolute;inset:0 0 auto;height:var(--welcome-height);background:linear-gradient(90deg,#081c17cf,#081c1766 55%,#081c1708),linear-gradient(0deg,#101f1b,transparent 15%),url('/static/assets/adriatic-hero.webp') center/cover;pointer-events:none}
+#vz-preview .landing .content{position:relative;padding-top:0}
+#vz-preview .landing .header-note,#vz-preview .landing .header-browse{display:block}
+#vz-preview .landing header select{background:#192c2666;border-color:#d8b77a40;width:76px}
+#vz-preview .landing .header-browse{padding:12px 27px}
+#vz-preview .landing-hero{min-height:calc(var(--welcome-height) - 117px);padding:90px 0 100px;display:flex;align-items:flex-start;color:var(--ink)}
+#vz-preview .landing-copy{max-width:950px;width:100%}
+#vz-preview .landing-hero .eyebrow{font-size:12px;letter-spacing:4px;margin-top:0;display:flex;align-items:center;gap:22px;color:var(--accent)}
+#vz-preview .landing-hero .eyebrow::before{content:"";width:48px;height:1px;background:var(--accent);flex:none}
+#vz-preview .landing-hero h1{font-size:clamp(64px,6.8vw,88px);line-height:1.02;letter-spacing:-1px;margin:28px 0 32px;color:#f5f0e6}
+#vz-preview .title-dot{color:#d8b77a}
+#vz-preview .landing-hero p{font-size:20px;line-height:1.65;max-width:510px;color:#f5f0e6}
+#vz-preview .landing-actions{display:flex;gap:22px;margin-top:40px;max-width:740px}
+#vz-preview .landing-actions button{display:flex;align-items:center;justify-content:center;flex:1;min-height:62px;padding:16px 24px;border-color:#d8b77a;color:var(--ink);background-color:#101f1b99;font-size:16px;white-space:normal}
+#vz-preview .landing-actions button.primary{background:linear-gradient(180deg,#f1d7a5,#d8b77a);color:#101f1b}
+#vz-preview .landing-hero .eyebrow{animation:welcome-reveal .65s ease both}
+#vz-preview .landing-hero h1{animation:welcome-reveal .7s .08s ease both}
+#vz-preview .landing-hero p{animation:welcome-reveal .7s .16s ease both}
+#vz-preview .landing-actions{animation:welcome-reveal .7s .24s ease both}
+@keyframes welcome-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:1800px){#vz-preview .landing-copy{max-width:1000px}#vz-preview .landing-hero{padding-top:120px}}
+@media(max-width:1000px){#vz-preview .header-note{display:none!important}#vz-preview .landing-hero h1{font-size:68px}#vz-preview .content,#vz-preview header{padding-left:28px;padding-right:28px}}
+@media(max-width:720px){
+#vz-preview header{padding:22px 20px;gap:10px}
+#vz-preview .logo{font-size:24px;letter-spacing:4px}
+#vz-preview .subtitle{font-size:9px;letter-spacing:1.8px;margin-top:5px}
+#vz-preview .header-tools{gap:8px}
+#vz-preview .landing .header-browse{padding:9px 12px;font-size:12px}
+#vz-preview .landing header select{width:58px;padding:9px 6px}
+#vz-preview .content{padding:20px 20px 110px}
+#vz-preview .landing{--welcome-height:max(730px,100svh)}
+#vz-preview .landing::before{background-image:linear-gradient(90deg,#081c17bd,#081c1744),linear-gradient(0deg,#101f1b,transparent 18%),url('/static/assets/adriatic-hero-mobile.webp');background-position:64% center}
+#vz-preview .landing-hero{min-height:calc(var(--welcome-height) - 98px);padding:65px 0 90px}
+#vz-preview .landing-hero h1{font-size:clamp(40px,7.8vw,52px);line-height:1.05;letter-spacing:-.5px;margin:25px 0}
+#vz-preview .landing-hero p{font-size:17px;line-height:1.65;max-width:410px}
+#vz-preview .landing-hero .eyebrow{font-size:10px;letter-spacing:2px;gap:12px}
+#vz-preview .landing-hero .eyebrow::before{width:26px}
+#vz-preview .landing-actions{flex-direction:column;gap:14px;max-width:100%;margin-top:30px}
+#vz-preview .landing-actions button{flex:none;min-height:56px;padding:14px 18px;font-size:15px;width:100%}
+#vz-preview nav button{font-size:11px;flex-direction:column;gap:2px}
+#vz-preview .listing .info{padding:18px}
+#vz-preview .catalog-grid{gap:14px}
+}
+@media(max-width:380px){#vz-preview .landing .header-browse{display:none}#vz-preview .logo{font-size:22px}#vz-preview .landing-hero .eyebrow{letter-spacing:1.4px}#vz-preview .modal-body{padding:20px 14px}}
+@media(prefers-reduced-motion:reduce){
+#vz-preview button,#vz-preview .button-arrow,#vz-preview .listing,#vz-preview .listing .property-photo img,#vz-preview input,#vz-preview select,#vz-preview textarea{transition:none!important}
+#vz-preview .landing-hero .eyebrow,#vz-preview .landing-hero h1,#vz-preview .landing-hero p,#vz-preview .landing-actions{animation:none!important}
+#vz-preview button:not(:disabled):hover,#vz-preview button:not(:disabled):active,#vz-preview .listing:hover,#vz-preview .listing:focus-within,#vz-preview .listing .property-photo img,#vz-preview button:hover .button-arrow{transform:none!important}
+}
