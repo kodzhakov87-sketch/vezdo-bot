@@ -134,3 +134,14 @@ def test_extended_locations_can_be_saved(city):
     value = property_data()
     value["city"] = city
     assert validate_property(value)["city"] == city
+
+
+def test_public_map_address_is_optional_and_persists(tmp_path):
+    settings = demo_settings(tmp_path)
+    value = property_data()
+    assert validate_property(value)["address"] == ""
+    value.update(status="available", images=["/static/assets/coast-demo.svg"], address="Dobrota 12")
+    saved = save_property(settings, WEB_DIR, value)
+    assert next(p for p in read_catalog(settings) if p["id"] == saved["id"])["address"] == "Dobrota 12"
+    with pytest.raises(ValueError):
+        validate_property({**value, "address": "x" * 151})

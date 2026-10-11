@@ -60,6 +60,10 @@ def validate_property(value: dict) -> dict:
     if not isinstance(place, str) or not place.strip() or len(place) > 150:
         raise ValueError("Invalid neighbourhood")
     clean["place"] = place.strip()
+    address = value.get("address", "")
+    if not isinstance(address, str) or len(address) > 150:
+        raise ValueError("Invalid address")
+    clean["address"] = address.strip()
     for key, limit in (("title", 150), ("description", 6000), ("costs", 1500)):
         texts = value.get(key, {})
         if not isinstance(texts, dict):

@@ -54,7 +54,7 @@ def read_catalog(settings: EstateSettings) -> list[dict]:
     items = read_all(settings, WEB_DIR)
     public = []
     identifiers = set()
-    fields = {"id", "city", "place", "price", "area", "beds", "floor", "status", "parking", "features", "images", "title", "description", "costs", "updated_at"}
+    fields = {"id", "city", "place", "address", "price", "area", "beds", "floor", "status", "parking", "features", "images", "title", "description", "costs", "updated_at"}
     for item in items:
         if not isinstance(item, dict):
             raise ValueError("Catalog entries must be objects")
