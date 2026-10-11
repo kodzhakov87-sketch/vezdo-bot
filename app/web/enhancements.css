@@ -13,3 +13,19 @@
 @media(max-width:500px){#vz-preview .language-dialog .language-grid{gap:10px}#vz-preview .language-dialog .language-grid button{padding:14px 12px;gap:10px;font-size:13px;grid-template-columns:28px minmax(0,1fr)}#vz-preview .language-dialog .language-grid .flag{width:28px;height:21px}}
 #vz-preview .language-dialog .subtitle{max-width:none;margin-inline:auto;text-align:center}
 @media(max-width:360px){#vz-preview .language-dialog .language-grid{grid-template-columns:1fr}#vz-preview .language-dialog .language-grid button{min-height:54px}}
+
+/* Arabic keeps its reading direction while the brand remains Latin. */
+html[dir=rtl] #vz-preview .logo,html[dir=rtl] #vz-preview .subtitle{direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] #vz-preview .phone,html[dir=rtl] #vz-preview .property-dialog,html[dir=rtl] #vz-preview .image-dialog,html[dir=rtl] #vz-preview button,html[dir=rtl] #vz-preview input,html[dir=rtl] #vz-preview select,html[dir=rtl] #vz-preview textarea,html[dir=rtl] #vz-preview h1,html[dir=rtl] #vz-preview h2,html[dir=rtl] #vz-preview h3{font-family:Tahoma,Arial,sans-serif;letter-spacing:0}
+html[dir=rtl] #vz-preview .logo{font-family:Manrope,Arial,sans-serif;letter-spacing:6px}
+html[dir=rtl] #vz-preview .landing::before{background:linear-gradient(270deg,#081c17eb,#081c17a8 48%,#081c1722),linear-gradient(0deg,#101f1b,transparent 15%),url('/static/assets/adriatic-hero.webp') center/cover}
+html[dir=rtl] #vz-preview .landing-copy{max-width:740px}
+html[dir=rtl] #vz-preview .landing-hero .eyebrow{font-size:15px;letter-spacing:0;line-height:1.8}
+html[dir=rtl] #vz-preview .landing-hero h1{font-size:clamp(54px,5.8vw,76px);line-height:1.3;letter-spacing:0}
+html[dir=rtl] #vz-preview .landing-hero p{font-size:21px;line-height:1.9;max-width:640px}
+html[dir=rtl] #vz-preview .landing-actions button{font-size:17px;gap:14px}
+html[dir=rtl] #vz-preview .button-arrow{margin:0;transform:scaleX(-1)}
+html[dir=rtl] #vz-preview button:hover .button-arrow{transform:scaleX(-1) translateX(4px)}
+html[dir=rtl] #vz-preview .eyebrow{letter-spacing:0}
+html[dir=rtl] #vz-preview .language-menu,html[dir=rtl] #vz-preview .header-note{font-family:Tahoma,Arial,sans-serif}
+@media(max-width:720px){html[dir=rtl] #vz-preview .logo{letter-spacing:4px}html[dir=rtl] #vz-preview .landing-hero h1{font-size:clamp(40px,8vw,52px);line-height:1.35}html[dir=rtl] #vz-preview .landing-hero p{font-size:18px}html[dir=rtl] #vz-preview .landing-hero .eyebrow{font-size:13px}}
