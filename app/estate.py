@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from urllib.parse import parse_qsl
 
-LANGUAGES = {"de", "ru", "en"}
+LANGUAGES = {"de", "ru", "en", "tr", "ar", "cnr"}
 CITIES = {"any", "budva", "tivat", "kotor", "bar", "herceg-novi", "becici", "rafailovici", "przno", "sveti-stefan", "petrovac", "buljarica", "rezevici", "dobrota", "prcanj", "stoliv", "perast", "risan", "orahovac", "bigova", "lustica", "krasici", "radovici", "donja-lastva", "igalo", "meljine", "zelenika", "kumbor", "djenovici", "baosici", "bijela", "kamenari", "sutomore", "canj", "dobra-voda", "utjeha", "ulcinj", "donji-stoj", "ada-bojana", "zabljak", "durmitor", "kolasin", "mojkovac", "pluzine", "savnik", "plav", "gusinje"}
 ENUMS = {
     "purpose": {"living", "holiday", "investment"},

@@ -83,6 +83,31 @@ def validate_property(value: dict) -> dict:
     if not isinstance(value.get("parking", False), bool):
         raise ValueError("Invalid parking")
     clean["parking"] = value.get("parking", False)
+    for key, upper in (("beach_distance", 100000), ("total_floors", 200), ("year_built", 2200), ("terrace_area", 100000)):
+        number = value.get(key)
+        if number in (None, ""):
+            clean[key] = None
+        elif isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number) or not 0 <= number <= upper or (key in {"year_built", "total_floors"} and number != int(number)):
+            raise ValueError(f"Invalid {key}")
+        else:
+            clean[key] = number
+    for key in ("lift", "furnished"):
+        if value.get(key) is not None and not isinstance(value[key], bool):
+            raise ValueError(f"Invalid {key}")
+        clean[key] = value.get(key)
+    condition = value.get("property_condition", "")
+    if not isinstance(condition, str) or condition not in {"", "new", "renovated", "good", "renovation"}:
+        raise ValueError("Invalid condition")
+    clean["property_condition"] = condition
+    for key in ("floorplan", "video_url"):
+        url = value.get(key, "")
+        if not isinstance(url, str) or len(url) > 2048:
+            raise ValueError(f"Invalid {key}")
+        parsed = urlparse(url)
+        local = key == "floorplan" and re.fullmatch(r"/media/[a-f0-9]{32}\.jpg", url)
+        if url and not local and not (parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password):
+            raise ValueError(f"Invalid {key}")
+        clean[key] = url
     images = value.get("images", [])
     if not isinstance(images, list) or len(images) > 20:
         raise ValueError("Maximum 20 photos")

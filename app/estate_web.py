@@ -7,6 +7,9 @@ import logging
 import re
 import sqlite3
 import time
+import html
+import os
+import uuid
 from collections import defaultdict, deque
 from pathlib import Path
 from urllib.parse import urlparse
@@ -15,7 +18,7 @@ from aiohttp import ClientSession, ClientTimeout, web
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from app.estate import CITIES, LeadStore, admin_message, validate_lead, validate_telegram_data
+from app.estate import CITIES, LANGUAGES, LeadStore, admin_message, validate_lead, validate_telegram_data
 from app.estate_catalog import (
     MAX_PHOTO_BYTES,
     CatalogConflict,
@@ -55,6 +58,7 @@ def read_catalog(settings: EstateSettings) -> list[dict]:
     public = []
     identifiers = set()
     fields = {"id", "city", "place", "address", "price", "area", "beds", "floor", "status", "parking", "features", "images", "title", "description", "costs", "updated_at"}
+    fields.update({"beach_distance", "total_floors", "year_built", "terrace_area", "lift", "furnished", "property_condition", "floorplan", "video_url"})
     for item in items:
         if not isinstance(item, dict):
             raise ValueError("Catalog entries must be objects")
@@ -165,7 +169,95 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         return web.json_response({"id": lead_id, "demo": settings.estate_demo}, status=201)
 
     async def index(request):
-        return web.FileResponse(WEB_DIR / "index.html")
+        language = request.match_info.get("lang", "de")
+        if language not in LANGUAGES:
+            raise web.HTTPNotFound()
+        items = read_catalog(settings)
+        identifier = request.match_info.get("id")
+        city = request.match_info.get("city")
+        selected = next((p for p in items if p["id"] == identifier), None) if identifier else None
+        if identifier and not selected or city and city not in CITIES - {"any"}:
+            raise web.HTTPNotFound()
+        def text(value):
+            return value.get(language) or value.get("en") or value.get("ru") or next((v for v in value.values() if v), "")
+        title = text(selected["title"]) + " · VEZDOM" if selected else (city.title() + " · " if city else "") + "VEZDOM · Montenegro Real Estate"
+        description = text(selected["description"])[:300] if selected else "Montenegro real estate · VEZDOM"
+        document = (WEB_DIR / "index.html").read_text(encoding="utf-8")
+        document = re.sub(r"<title>.*?</title>", lambda _: "<title>" + html.escape(title) + "</title>", document)
+        document = re.sub(r'<meta name="description" content="[^"]*">', lambda _: '<meta name="description" content="' + html.escape(description, quote=True) + '">', document)
+        suffix = "/property/" + identifier if identifier else "/city/" + city if city else ""
+        base = settings.estate_public_url.rstrip("/")
+        if base:
+            tags = '<link rel="canonical" href="' + html.escape(base + "/" + language + suffix) + '">'
+            tags += "".join('<link rel="alternate" hreflang="' + lang + '" href="' + html.escape(base + "/" + lang + suffix) + '">' for lang in sorted(LANGUAGES))
+            document = document.replace("</head>", tags + "</head>")
+        # Search engines and visitors without JavaScript can read published listings.
+        visible = [selected] if selected else [p for p in items if not city or p["city"] == city]
+        content = '<section class="seo-preview"><h1>' + html.escape(title) + '</h1>' + "".join('<article><h2><a href="/' + language + '/property/' + p["id"] + '">' + html.escape(text(p["title"])) + '</a></h2><p>' + html.escape(text(p["description"])) + '</p><p>' + str(p["price"]) + ' EUR · ' + str(p["area"]) + ' m²</p></article>' for p in visible) + '</section>'
+        document = re.sub(r'(<main\b[^>]*>).*?(</main>)', lambda match: match[1] + content + match[2], document, flags=re.DOTALL)
+        document = document.replace('<html lang="de">', '<html lang="' + language + '"' + (' dir="rtl"' if language == 'ar' else '') + '>')
+        return web.Response(text=document, content_type="text/html")
+
+    config_path = (settings.estate_preview_catalog_path if settings.estate_demo else settings.estate_catalog_path).with_name("estate-site-preview.json" if settings.estate_demo else "estate-site.json")
+    def site_config():
+        default = {"name": "Александр", "phone": "+38268414264", "telegram": "kodzha555", "photo": "", "bio": {}, "languages": "", "services": [{"price": "", "timing": ""} for _ in range(3)]}
+        return {**default, **json.loads(config_path.read_text(encoding="utf-8"))} if config_path.exists() else default
+
+    async def config_get(request):
+        return web.json_response(site_config())
+
+    async def config_put(request):
+        require_admin(request)
+        value = await request.json()
+        if not isinstance(value, dict):
+            raise web.HTTPBadRequest()
+        clean = {}
+        for key, limit in (("name", 150), ("phone", 30), ("telegram", 40), ("photo", 2048), ("languages", 200)):
+            field = value.get(key, "")
+            if not isinstance(field, str) or len(field) > limit:
+                raise web.HTTPBadRequest()
+            clean[key] = field.strip()
+        if clean["phone"] and not re.fullmatch(r"\+?[0-9 ()-]{6,30}", clean["phone"]) or clean["telegram"] and not re.fullmatch(r"@?[A-Za-z0-9_]{5,32}", clean["telegram"]):
+            raise web.HTTPBadRequest()
+        if clean["photo"] and not re.fullmatch(r"/media/[a-f0-9]{32}\.jpg", clean["photo"]):
+            raise web.HTTPBadRequest()
+        clean["bio"] = {}
+        if not isinstance(value.get("bio", {}), dict):
+            raise web.HTTPBadRequest()
+        for lang in LANGUAGES:
+            text = value.get("bio", {}).get(lang, "")
+            if not isinstance(text, str) or len(text) > 1500:
+                raise web.HTTPBadRequest()
+            clean["bio"][lang] = text.strip()
+        services = value.get("services", [])
+        if not isinstance(services, list) or len(services) != 3:
+            raise web.HTTPBadRequest()
+        clean["services"] = []
+        for service in services:
+            if not isinstance(service, dict) or any(not isinstance(service.get(k, ""), str) or len(service.get(k, "")) > 200 for k in ("price", "timing")):
+                raise web.HTTPBadRequest()
+            clean["services"].append({k: service.get(k, "").strip() for k in ("price", "timing")})
+        async with catalog_lock:
+            config_path.parent.mkdir(parents=True, exist_ok=True)
+            temporary = config_path.with_name(config_path.name + "." + uuid.uuid4().hex + ".tmp")
+            try:
+                temporary.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
+                os.replace(temporary, config_path)
+            finally:
+                temporary.unlink(missing_ok=True)
+        return web.json_response(clean)
+
+    async def sitemap(request):
+        base = settings.estate_public_url.rstrip("/")
+        if not base:
+            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>', content_type="application/xml")
+        items = read_catalog(settings)
+        paths = ["/" + lang + suffix for lang in sorted(LANGUAGES) for suffix in ["", *["/property/" + p["id"] for p in items], *["/city/" + city for city in sorted({p["city"] for p in items})]]]
+        return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + html.escape(base + path) + '</loc></url>' for path in paths) + '</urlset>', content_type="application/xml")
+
+    async def robots(request):
+        text = "User-agent: *\nDisallow: /api/\n" + ("Disallow: /\n" if settings.estate_demo else "Sitemap: " + settings.estate_public_url.rstrip("/") + "/sitemap.xml\n")
+        return web.Response(text=text, content_type="text/plain")
 
     async def health(request):
         return web.json_response({"status": "ok"})
@@ -282,6 +374,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
 
     app.cleanup_ctx.append(lifecycle)
     app.router.add_get("/api/catalog", catalog)
+    app.router.add_get("/api/site", config_get)
+    app.router.add_put("/api/admin/site", config_put)
     app.router.add_post("/api/leads", lead)
     app.router.add_post("/api/admin/session", admin_session)
     app.router.add_get("/api/admin/properties", admin_catalog)
@@ -291,6 +385,11 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.router.add_get("/media/{filename}", photo)
     app.router.add_get("/health", health)
     app.router.add_get("/", index)
+    app.router.add_get("/sitemap.xml", sitemap)
+    app.router.add_get("/robots.txt", robots)
+    app.router.add_get("/{lang}/property/{id}", index)
+    app.router.add_get("/{lang}/city/{city}", index)
+    app.router.add_get("/{lang}", index)
     app.router.add_static("/static/", WEB_DIR, show_index=False)
     return app
 
