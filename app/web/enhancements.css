@@ -29,3 +29,10 @@ html[dir=rtl] #vz-preview button:hover .button-arrow{transform:scaleX(-1) transl
 html[dir=rtl] #vz-preview .eyebrow{letter-spacing:0}
 html[dir=rtl] #vz-preview .language-menu,html[dir=rtl] #vz-preview .header-note{font-family:Tahoma,Arial,sans-serif}
 @media(max-width:720px){html[dir=rtl] #vz-preview .logo{letter-spacing:4px}html[dir=rtl] #vz-preview .landing-hero h1{font-size:clamp(40px,8vw,52px);line-height:1.35}html[dir=rtl] #vz-preview .landing-hero p{font-size:18px}html[dir=rtl] #vz-preview .landing-hero .eyebrow{font-size:13px}}
+
+/* Keep the site's visual layout consistent across languages. */
+html[dir=rtl] #vz-preview .phone{direction:ltr}
+html[dir=rtl] #vz-preview .landing-copy,html[dir=rtl] #vz-preview .info,html[dir=rtl] #vz-preview .narrow,html[dir=rtl] #vz-preview .property-description{direction:rtl;text-align:right}
+html[dir=rtl] #vz-preview .landing::before{background:linear-gradient(90deg,#081c17eb,#081c17a8 48%,#081c1722),linear-gradient(0deg,#101f1b,transparent 15%),url('/static/assets/adriatic-hero.webp') center/cover}
+html[dir=rtl] #vz-preview .landing-actions{direction:ltr}
+html[dir=rtl] #vz-preview .landing-actions button,html[dir=rtl] #vz-preview .header-note,html[dir=rtl] #vz-preview .language-menu{direction:rtl}
