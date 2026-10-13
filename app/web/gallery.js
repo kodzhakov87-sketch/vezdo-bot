@@ -14,6 +14,7 @@ function galleryImage(img,url,hero=false){
 function setDetailPhoto(index){
   const p=properties.find(p=>p.id===state.property);if(!p?.images?.length)return;
   photoIndex=(index+p.images.length)%p.images.length;
+  window.vezdomAnalytics?.event('photo_view',{property:p.id,photo:photoIndex+1});
   const target=propertyDialog.open?propertyDialog:main;
   galleryImage(target.querySelector('.hero>img'),p.images[photoIndex],true);
   const count=target.querySelector('.photo-counter');if(count)count.textContent=`${photoIndex+1} / ${p.images.length}`;
@@ -25,6 +26,7 @@ function setDetailPhoto(index){
 function stepCard(card,step){
   const p=properties.find(p=>p.id===card.dataset.property);if(!p?.images?.length)return;
   const index=((cardPhotos.get(p.id)||0)+step+p.images.length)%p.images.length;cardPhotos.set(p.id,index);
+  window.vezdomAnalytics?.event('photo_view',{property:p.id,photo:index+1});
   galleryImage(card.querySelector('.property-photo img'),p.images[index]);
   const counter=card.querySelector('.card-photo-counter');if(counter)counter.textContent=`${index+1} / ${p.images.length}`;
 }
