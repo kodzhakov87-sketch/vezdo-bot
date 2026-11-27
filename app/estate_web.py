@@ -34,6 +34,7 @@ from app.estate_catalog import (
     save_property,
 )
 from app.estate_images import display_photo
+from app.service_site import validate_service_request, render_service_document, notification_messages
 
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
@@ -49,6 +50,7 @@ class EstateSettings(BaseSettings):
     estate_catalog_path: Path = Path("data/properties.json")
     estate_demo: bool = False
     estate_browser_enabled: bool = True
+    estate_services_enabled: bool = False
     estate_host: str = "127.0.0.1"
     estate_port: int = 8088
     estate_trust_local_proxy: bool = False
@@ -159,7 +161,12 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             payload = await request.json()
             if not isinstance(payload, dict) or payload.get("website"):
                 raise ValueError("Invalid request")
-            data = validate_lead(payload, {x["id"] for x in await asyncio.to_thread(read_catalog, settings)})
+            if request.path == "/api/service-requests":
+                if not settings.estate_services_enabled:
+                    raise web.HTTPNotFound()
+                data = validate_service_request(payload)
+            else:
+                data = validate_lead(payload, {x["id"] for x in await asyncio.to_thread(read_catalog, settings)})
             init_data = payload.get("init_data", "")
             if not isinstance(init_data, str):
                 raise ValueError("Invalid authentication")
@@ -177,6 +184,11 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         return web.json_response({"id": lead_id, "demo": settings.estate_demo}, status=201)
 
     async def index(request):
+        if settings.estate_services_enabled and not request.match_info.get("id") and not request.match_info.get("city") and request.path != "/estate":
+            language = request.match_info.get("lang", "ru")
+            if language not in {"ru", "en"}:
+                raise web.HTTPFound("/en")
+            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo), content_type="text/html")
         language = request.match_info.get("lang", "de")
         if language not in LANGUAGES:
             raise web.HTTPNotFound()
@@ -259,6 +271,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         base = settings.estate_public_url.rstrip("/")
         if not base:
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>', content_type="application/xml")
+        if settings.estate_services_enabled:
+            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(base+"/"+lang)+'</loc></url>' for lang in ("ru","en"))+'</urlset>', content_type="application/xml")
         items = read_catalog(settings)
         paths = ["/" + lang + suffix for lang in sorted(LANGUAGES) for suffix in ["", *["/property/" + p["id"] for p in items], *["/city/" + city for city in sorted({p["city"] for p in items})]]]
         return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + html.escape(base + path) + '</loc></url>' for path in paths) + '</urlset>', content_type="application/xml")
@@ -370,7 +384,9 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             while True:
                 for item in await asyncio.to_thread(store.pending):
                     try:
-                        for text in admin_message(item["id"], json.loads(item["payload"])):
+                        payload = json.loads(item["payload"])
+                        messages = notification_messages(item["id"], payload) if payload.get("platform") == "services" else admin_message(item["id"], payload)
+                        for text in messages:
                             url = f"https://api.telegram.org/bot{settings.bot_token.get_secret_value()}/sendMessage"
                             async with session.post(url, json={"chat_id": item["chat_id"], "text": text, "parse_mode": "HTML"}) as result:
                                 response = await result.json()
@@ -396,6 +412,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.router.add_get("/api/site", config_get)
     app.router.add_put("/api/admin/site", config_put)
     app.router.add_post("/api/leads", lead)
+    app.router.add_post("/api/service-requests", lead)
     app.router.add_post("/api/admin/session", admin_session)
     app.router.add_get("/api/admin/properties", admin_catalog)
     app.router.add_post("/api/admin/properties", admin_save)
@@ -404,6 +421,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.router.add_get("/media/{filename}", photo)
     app.router.add_get("/health", health)
     app.router.add_get("/", index)
+    app.router.add_get("/estate", index)
     app.router.add_get("/sitemap.xml", sitemap)
     app.router.add_get("/robots.txt", robots)
     app.router.add_get("/{lang}/property/{id}", index)

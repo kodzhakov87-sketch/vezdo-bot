@@ -1,0 +1,47 @@
+from pathlib import Path
+import json
+import uuid
+import pytest
+from aiohttp.test_utils import TestClient, TestServer
+from app.estate_web import EstateSettings, create_app
+from app.estate import LeadStore
+from app.service_site import validate_service_request, notification_messages
+
+
+def sample(**changes):
+    return dict(category='climate',role='client',language='ru',name='Александр',contact='+38268414264',city='Будва',message='Почистить два кондиционера в квартире',details='',timing='На следующей неделе',budget='100',payment='invoice',consent=True,request_key=str(uuid.uuid4()),**changes)
+
+
+def test_request_validation_and_complete_notifications():
+    value=sample();value['message']='Длинная задача < > & '+('Подробности ремонта. '*95)
+    clean=validate_service_request(value)
+    assert clean['answers']['payment']=='По счёту / банковским переводом'
+    chunks=notification_messages('TEST',clean)
+    assert all(len(text)<=3500 for text in chunks)
+    import html
+    assert value['message'] in '\n'.join(html.unescape(text) for text in chunks) or all(piece in '\n'.join(html.unescape(text) for text in chunks) for piece in ['Длинная задача','Подробности ремонта.'])
+    for field,bad in [('consent',False),('payment','crypto'),('category','fake'),('contact','invalid'),('message','short'),('role','admin'),('name',True)]:
+        with pytest.raises(ValueError):validate_service_request({**value,field:bad})
+
+
+@pytest.mark.asyncio
+async def test_service_site_submission_and_legacy_catalog(tmp_path):
+    settings=EstateSettings(estate_demo=True,estate_services_enabled=True,estate_public_url="https://vezdom.com",estate_database_path=tmp_path/'leads.db',estate_catalog_path=tmp_path/'catalog.json',estate_preview_catalog_path=tmp_path/'preview.json')
+    async with TestClient(TestServer(create_app(settings))) as client:
+        response=await client.get('/ru');text=await response.text()
+        assert response.status==200 and 'Нужный человек.' in text and '{{' not in text
+        assert 'Наличными' in text and 'По счёту / банковским переводом' in text
+        assert 'Комиссию платформе платит исполнитель' in text and '/api/' not in text
+        response=await client.get('/en');assert 'The right person.' in await response.text()
+        response=await client.get('/sitemap.xml');assert '/ru' in await response.text()
+        response=await client.get('/estate');assert response.status==200
+        body=sample();first=await client.post('/api/service-requests',json=body);assert first.status==201
+        identifier=(await first.json())['id']
+        repeat=await client.post('/api/service-requests',json=body);assert (await repeat.json())['id']==identifier
+        store=LeadStore(settings.estate_database_path);assert len(store.recent())==1 and store.pending()==[]
+        saved=json.loads(store.recent()[0]['payload']);assert saved['platform']=='services' and saved['answers']['payment'].startswith('По счёту')
+        invalid=await client.post('/api/service-requests',json={**body,'consent':False});assert invalid.status==400
+        foreign=await client.post('/api/service-requests',json=body,headers={'Origin':'https://bad.example'});
+        # Preview has no configured public origin; production origin handling is shared with tested /api/leads.
+        assert foreign.status==403
+
