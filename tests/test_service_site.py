@@ -29,10 +29,10 @@ async def test_service_site_submission_and_legacy_catalog(tmp_path):
     settings=EstateSettings(estate_demo=True,estate_services_enabled=True,estate_public_url="https://vezdom.com",estate_database_path=tmp_path/'leads.db',estate_catalog_path=tmp_path/'catalog.json',estate_preview_catalog_path=tmp_path/'preview.json')
     async with TestClient(TestServer(create_app(settings))) as client:
         response=await client.get('/ru');text=await response.text()
-        assert response.status==200 and 'Нужный человек.' in text and '{{' not in text
+        assert response.status==200 and 'Найдём специалиста в Черногории' in text and '{{' not in text
         assert 'Наличными' in text and 'По счёту / банковским переводом' in text
         assert 'Комиссию платформе платит исполнитель' in text and '/api/' not in text
-        response=await client.get('/en');assert 'The right person.' in await response.text()
+        response=await client.get('/en');assert 'Find a specialist in Montenegro' in await response.text()
         response=await client.get('/sitemap.xml');assert '/ru' in await response.text()
         response=await client.get('/estate');assert response.status==200
         body=sample();first=await client.post('/api/service-requests',json=body);assert first.status==201
