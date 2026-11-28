@@ -54,7 +54,8 @@ def validate_service_request(value: dict) -> dict:
 
 
 def notification_messages(identifier: str, value: dict) -> list[str]:
-    lines=['<b>VEZDOM · '+('Партнёрство' if value['role']=='partner' else CATEGORIES[value['category']][0])+'</b>', 'Заявка <code>'+html.escape(identifier)+'</code>', 'Язык: '+value['language'].upper()]
+    lines=['<b>'+('ТЕСТ · ' if value.get('test') else '')+'VEZDOM · '+('Партнёрство' if value['role']=='partner' else CATEGORIES[value['category']][0])+'</b>', 'Заявка <code>'+html.escape(identifier)+'</code>', 'Язык: '+value['language'].upper()]
+    if value['role']=='partner':lines.append('<b>Направление:</b> '+html.escape(CATEGORIES[value['category']][0]))
     labels={'name':'Имя','contact':'Контакт','city':'Город','message':'Задача','timing':'Когда нужно','budget':'Бюджет','details':'Уточнения','payment':'Предпочтительная оплата'}
     for key,text in value['answers'].items():
         if text:lines.append('<b>'+labels[key]+':</b> '+html.escape(text))
@@ -73,33 +74,15 @@ def notification_messages(identifier: str, value: dict) -> list[str]:
     return chunks
 
 
-def render_service_document(web_dir: Path, language: str, base: str, demo: bool) -> str:
+def render_service_document(web_dir: Path, language: str, base: str, demo: bool, *, partners=False, attachments=False, staging=False) -> str:
     language=language if language in {'ru','en'} else 'en'
-    copy=json.loads((web_dir/'services/copy.json').read_text(encoding='utf-8'))[language]
-    document=(web_dir/'services/index.html').read_text(encoding='utf-8')
-    for key,text in copy.items():document=document.replace('{{'+key+'}}',html.escape(text,quote=True))
-    groups=[
-        ('home','Для дома','For your home',['home','climate','cleaning','property-care'],'M4 12 16 3l12 9M7 10v18h18V10M13 28V17h6v11'),
-        ('moving','Жильё и переезд','Homes & moving',['rental','moving'],'M3 9h17v16H3zM20 15h5l4 6v4h-9M7 9V5h9v4M6 25v3m18-3v3'),
-        ('documents','Документы','Documents',['documents'],'M8 3h12l6 6v20H8zM20 3v7h6M12 16h10m-10 5h7'),
-        ('auto','Автомобиль','Your car',['auto','car-sale'],'m4 18 3-9h18l3 9M3 18h26v9H3zM8 27v3m16-3v3M7 22h3m12 0h3'),
-        ('business','Для бизнеса','For business',['business','staff'],'M3 10h26v19H3zM11 10V5h10v5M3 18h26M14 16h4v5h-4z'),
-    ]
-    cards=''
-    for group,ru,en,keys,path in groups:
-        cards+=f'<section class="service-group" aria-labelledby="group-{group}"><h3 id="group-{group}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="{path}"/></svg>{ru if language=="ru" else en}</h3>'
-        for key in keys:
-            entry=CATEGORIES[key]
-            title,description=(entry[0],entry[2]) if language=='ru' else (entry[1],entry[3])
-            if key=='car-sale':description=copy['carText']
-            if key=='staff':description=copy['staffText']
-            action=copy['carCta'] if key=='car-sale' else copy['staffCta'] if key=='staff' else copy['choose']
-            cards+=f'<details class="service" id="service-{key}"><summary><span>{html.escape(title)}</span><span class="chevron" aria-hidden="true"></span></summary><div class="service-body"><p>{html.escape(description)}</p><button type="button" class="text-button" data-category="{key}">{html.escape(action)}</button></div></details>'
-        cards+='</section>'
-    cards+=f'<div class="other-task"><p>{html.escape(copy["otherHelp"])}</p><button type="button" class="text-button" data-category="other">{html.escape(CATEGORIES["other"][0 if language=="ru" else 1])}</button></div>'
-    options=''.join(f'<option value="{key}">{html.escape(entry[0 if language=="ru" else 1])}</option>' for key,entry in CATEGORIES.items())
-    document=document.replace('{{cards}}',cards).replace('{{options}}',options).replace('{{language}}',language).replace('{{demo}}','true' if demo else 'false')
-    tags=''
-    if base:
-        tags=f'<link rel="canonical" href="{html.escape(base)}/{language}"><link rel="alternate" hreflang="ru" href="{html.escape(base)}/ru"><link rel="alternate" hreflang="en" href="{html.escape(base)}/en"><meta property="og:url" content="{html.escape(base)}/{language}">'
-    return document.replace('{{seo}}',tags)
+    path=web_dir/'redesign'/language
+    if partners:path=path/'partners'
+    document=(path/'index.html').read_text(encoding='utf-8')
+    # The four archive pages retain their own canonical, alternate and structured data.
+    document=document.replace('<html lang="'+language+'">','<html lang="'+language+'" translate="no">')
+    document=document.replace('<body ', '<body data-demo="'+str(demo).lower()+'" data-staging="'+str(staging).lower()+'" data-attachments="'+('ready' if attachments else 'disabled')+'" ',1)
+    if demo or staging:
+        note=('ТЕСТОВАЯ СРЕДА. Заявки помечены ТЕСТ и отправляются менеджеру.' if staging else 'Локальный предпросмотр. Заявки не отправляются менеджеру.') if language=='ru' else ('STAGING. Requests are labelled TEST and delivered to the manager.' if staging else 'Local preview. Requests are not sent to the manager.')
+        document=document.replace('<main ', '<div class="environment-note">'+note+'</div><main ',1)
+    return document

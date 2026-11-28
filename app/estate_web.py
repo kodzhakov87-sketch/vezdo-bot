@@ -35,6 +35,7 @@ from app.estate_catalog import (
 )
 from app.estate_images import display_photo
 from app.service_site import validate_service_request, render_service_document, notification_messages
+from app.service_photos import ServiceLeadStore, sanitise_photo, read_photo_form, deliver_service_request
 
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
@@ -51,6 +52,9 @@ class EstateSettings(BaseSettings):
     estate_demo: bool = False
     estate_browser_enabled: bool = True
     estate_services_enabled: bool = False
+    estate_service_attachments_ready: bool = False
+    estate_services_staging: bool = False
+    estate_staging_origin: str = ""
     estate_host: str = "127.0.0.1"
     estate_port: int = 8088
     estate_trust_local_proxy: bool = False
@@ -119,7 +123,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             raise ValueError("BOT_TOKEN and ADMIN_IDS or ADMIN_CHAT_ID are required")
         if urlparse(settings.estate_public_url).scheme != "https":
             raise ValueError("ESTATE_PUBLIC_URL must use HTTPS")
-    store = LeadStore(settings.estate_database_path)
+    store = ServiceLeadStore(settings.estate_database_path)
     app = web.Application(middlewares=[security_headers], client_max_size=MAX_PHOTO_BYTES + 32 * 1024)
     catalog_lock = asyncio.Lock()
     limiter: dict[str, deque] = defaultdict(deque)
@@ -133,14 +137,19 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         return web.json_response({"demo": settings.estate_demo, "properties": items})
 
     async def lead(request):
-        if request.content_length and request.content_length > 24 * 1024:
+        with_photo = request.path == "/api/service-requests-with-photo"
+        if with_photo and not settings.estate_service_attachments_ready:
+            raise web.HTTPNotFound()
+        if request.content_length and request.content_length > ((5*1024*1024+32*1024) if with_photo else 24*1024):
             return web.json_response({"error": "request_too_large"}, status=413)
-        if request.content_type != "application/json":
+        if request.content_type != ("multipart/form-data" if with_photo else "application/json"):
             return web.json_response({"error": "invalid_content_type"}, status=415)
         origin = request.headers.get("Origin")
         parsed_public = urlparse(settings.estate_public_url)
         expected_origin = f"{parsed_public.scheme}://{parsed_public.netloc}" if parsed_public.netloc else ""
-        if origin and expected_origin and origin != expected_origin:
+        preview_origin = urlparse(settings.estate_staging_origin)
+        staging_allowed = settings.estate_services_staging and origin == settings.estate_staging_origin and preview_origin.hostname in {"127.0.0.1", "localhost"}
+        if origin and expected_origin and origin != expected_origin and not staging_allowed:
             return web.json_response({"error": "invalid_origin"}, status=403)
         # Trust only the TCP peer; never trust an arbitrary forwarded-IP header.
         ip = request.remote or "unknown"
@@ -158,10 +167,13 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             return web.json_response({"error": "rate_limited"}, status=429, headers={"Retry-After": "600"})
         recent.append(now)
         try:
-            payload = await request.json()
+            if with_photo:
+                payload, raw_photo, photo_mime = await read_photo_form(request)
+            else:
+                payload = await request.json()
             if not isinstance(payload, dict) or payload.get("website"):
                 raise ValueError("Invalid request")
-            if request.path == "/api/service-requests":
+            if request.path in {"/api/service-requests", "/api/service-requests-with-photo"}:
                 if not settings.estate_services_enabled:
                     raise web.HTTPNotFound()
                 data = validate_service_request(payload)
@@ -175,7 +187,14 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             elif not settings.estate_browser_enabled and not settings.estate_demo:
                 return web.json_response({"error": "telegram_required"}, status=401)
             data["demo"] = settings.estate_demo
-            lead_id = await asyncio.to_thread(store.save, data, payload.get("request_key"), [] if settings.estate_demo else settings.recipients())
+            if settings.estate_services_staging:
+                data["test"] = True
+            recipients = [] if settings.estate_demo else settings.recipients()
+            if with_photo:
+                photo_bytes = await asyncio.to_thread(sanitise_photo, raw_photo, photo_mime)
+                lead_id = await asyncio.to_thread(store.save_photo_request, data, payload.get("request_key"), recipients, photo_bytes)
+            else:
+                lead_id = await asyncio.to_thread(store.save, data, payload.get("request_key"), recipients)
         except (ValueError, KeyError, TypeError):
             return web.json_response({"error": "invalid_request"}, status=400)
         except (OSError, sqlite3.Error):
@@ -188,7 +207,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             language = request.match_info.get("lang", "ru")
             if language not in {"ru", "en"}:
                 raise web.HTTPFound("/en")
-            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo), content_type="text/html")
+            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo, partners=bool(request.match_info.get("partners")), attachments=settings.estate_service_attachments_ready, staging=settings.estate_services_staging), content_type="text/html")
         language = request.match_info.get("lang", "de")
         if language not in LANGUAGES:
             raise web.HTTPNotFound()
@@ -272,7 +291,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if not base:
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>', content_type="application/xml")
         if settings.estate_services_enabled:
-            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(base+"/"+lang)+'</loc></url>' for lang in ("ru","en"))+'</urlset>', content_type="application/xml")
+            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(base+"/"+lang+suffix)+'</loc></url>' for lang in ("ru","en") for suffix in ("", "/partners"))+'</urlset>', content_type="application/xml")
         items = read_catalog(settings)
         paths = ["/" + lang + suffix for lang in sorted(LANGUAGES) for suffix in ["", *["/property/" + p["id"] for p in items], *["/city/" + city for city in sorted({p["city"] for p in items})]]]
         return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + html.escape(base + path) + '</loc></url>' for path in paths) + '</urlset>', content_type="application/xml")
@@ -381,10 +400,17 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
 
     async def outbox(application):
         async with ClientSession(timeout=ClientTimeout(total=20)) as session:
+            last_purge = 0.0
             while True:
+                if time.monotonic() - last_purge > 3600:
+                    await asyncio.to_thread(store.purge_photos)
+                    last_purge = time.monotonic()
                 for item in await asyncio.to_thread(store.pending):
                     try:
                         payload = json.loads(item["payload"])
+                        if payload.get("platform") == "services":
+                            await deliver_service_request(session, store, item, settings.bot_token.get_secret_value())
+                            continue
                         messages = notification_messages(item["id"], payload) if payload.get("platform") == "services" else admin_message(item["id"], payload)
                         for text in messages:
                             url = f"https://api.telegram.org/bot{settings.bot_token.get_secret_value()}/sendMessage"
@@ -407,12 +433,19 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             with contextlib.suppress(asyncio.CancelledError):
                 await task
 
+    async def canonical_slash(request):
+        target = "/" + request.match_info["lang"] + ("/partners" if request.match_info.get("partners") else "")
+        if request.query_string:
+            target += "?" + request.query_string
+        raise web.HTTPPermanentRedirect(target)
+
     app.cleanup_ctx.append(lifecycle)
     app.router.add_get("/api/catalog", catalog)
     app.router.add_get("/api/site", config_get)
     app.router.add_put("/api/admin/site", config_put)
     app.router.add_post("/api/leads", lead)
     app.router.add_post("/api/service-requests", lead)
+    app.router.add_post("/api/service-requests-with-photo", lead)
     app.router.add_post("/api/admin/session", admin_session)
     app.router.add_get("/api/admin/properties", admin_catalog)
     app.router.add_post("/api/admin/properties", admin_save)
@@ -426,8 +459,12 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.router.add_get("/robots.txt", robots)
     app.router.add_get("/{lang}/property/{id}", index)
     app.router.add_get("/{lang}/city/{city}", index)
+    app.router.add_get("/{lang}/{partners:partners}", index)
+    app.router.add_get("/{lang}/", canonical_slash)
+    app.router.add_get("/{lang}/{partners:partners}/", canonical_slash)
     app.router.add_get("/{lang}", index)
     app.router.add_static("/static/", WEB_DIR, show_index=False)
+    app.router.add_static("/assets/", WEB_DIR / "redesign/assets", show_index=False)
     return app
 
 

@@ -31,8 +31,8 @@ async def test_service_site_submission_and_legacy_catalog(tmp_path):
         response=await client.get('/ru');text=await response.text()
         assert response.status==200 and 'Найдём специалиста в Черногории' in text and '{{' not in text
         assert 'Наличными' in text and 'По счёту / банковским переводом' in text
-        assert 'Комиссию платформе платит исполнитель' in text and '/api/' not in text
-        response=await client.get('/en');assert 'Find a specialist in Montenegro' in await response.text()
+        assert 'Комиссию VEZDOM платит исполнитель' in text and 'action="/api/service-requests"' in text
+        response=await client.get('/en');assert 'Montenegro' in await response.text()
         response=await client.get('/sitemap.xml');assert '/ru' in await response.text()
         response=await client.get('/estate');assert response.status==200
         body=sample();first=await client.post('/api/service-requests',json=body);assert first.status==201
