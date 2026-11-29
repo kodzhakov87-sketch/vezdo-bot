@@ -5,8 +5,8 @@ const form = document.querySelector('#request-form');
 const field = form.elements;
 const statusBox = document.querySelector('#form-status');
 const submit = form.querySelector('[type=submit]');
-const original = submit.textContent;
-const lang = document.body.dataset.language || document.documentElement.lang;
+let original = submit.textContent;
+let lang = document.body.dataset.language || document.documentElement.lang;
 const tr = (ru, en) => lang === 'ru' ? ru : en;
 const live = location.origin === 'https://vezdom.com';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && (document.body.dataset.demo === 'true' || document.body.dataset.staging === 'true');
@@ -105,15 +105,15 @@ form.addEventListener('submit', async e => {
     feedback('error',err.status===429?tr('Слишком много попыток. Попробуйте позже или свяжитесь с менеджером.','Too many attempts. Try later or contact a manager.'):tr('Отправку подтвердить не удалось. Данные остались в форме. Попробуйте ещё раз.','Delivery could not be confirmed. Your entries are still here. Try again.'));
   } finally {busy=false;syncSubmit();submit.textContent=original;form.removeAttribute('aria-busy');statusBox.scrollIntoView({block:'nearest'});}
 });
-const examples = {
+const examples = () => ({
   rental:tr('Если знаете даты, укажите срок аренды и число жильцов.','If known, add dates, rental duration and number of tenants.'),
   climate:tr('Укажите модель техники и что нужно сделать.','Include the appliance model and the service you need.'),
   staff:tr('Добавьте должность, график и условия.','Add the role, schedule and terms.'),
   documents:tr('Укажите вид документа и страну подачи.','Include the document type and filing country.'),
   'car-sale':tr('Укажите модель, год и город.','Include the model, year and town.')
-};
+});
 function hint() {
-  document.querySelector('#task-hint').textContent = field.role.value==='client' ? (examples[field.category.value] || '') : '';
+  document.querySelector('#task-hint').textContent = field.role.value==='client' ? (examples()[field.category.value] || '') : '';
 }
 hint(); field.category.addEventListener('change',hint);
 form.addEventListener('reset',()=>queueMicrotask(hint));
@@ -134,10 +134,10 @@ const completion = document.createElement('p');
 completion.className='quiet form-completion';completion.id='form-completion';
 completion.textContent=tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');
 submit.before(completion);submit.setAttribute('aria-describedby',completion.id);
-function syncSubmit() {const valid=checkFields();submit.disabled=busy||!valid;completion.hidden=valid;const invalid=[field.contact,field.message].find(el=>el.value.trim()&&!el.validity.valid);completion.textContent=invalid?invalid.validationMessage:tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');}
+function syncSubmit() {const valid=checkFields();submit.disabled=busy||!valid;completion.classList.toggle('is-clear',valid);const invalid=[field.contact,field.message].find(el=>el.value.trim()&&!el.validity.valid);completion.textContent=invalid?invalid.validationMessage:tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');}
 form.addEventListener('input',syncSubmit);form.addEventListener('change',syncSubmit);
 form.addEventListener('reset',()=>queueMicrotask(syncSubmit));syncSubmit();
-return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit};
+return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;original=submit.textContent;hint();syncSubmit();consentScreen();}};
 }
 // Progressive navigation: every address still renders independently on the server.
 (() => {
@@ -163,11 +163,49 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit};
     form.querySelector('details').open=draft.open;
     form.elements.category.dispatchEvent(new Event('change'));page.refresh();
   }
-  function position(url,restored) {
+  function position(url,restored,smooth=false) {
+    const behavior=smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant';
     const target=url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if(restored){window.scrollTo({left:restored.x||0,top:restored.y||0,behavior:'instant'});return;}
-    if(target){target.scrollIntoView({behavior:'instant',block:'start'});target.focus({preventScroll:true});}
-    else {window.scrollTo({top:0,left:0,behavior:'instant'});document.querySelector('#main').focus({preventScroll:true});}
+    if(target){target.scrollIntoView({behavior,block:'start'});target.focus({preventScroll:true});}
+    else {window.scrollTo({top:0,left:0,behavior});document.querySelector('#main').focus({preventScroll:true});}
+  }
+  const catalogs=new Map();
+  async function catalog(screen) {
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261129-scroll').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    return catalogs.get(screen);
+  }
+  function updateHead(head) {
+    document.title=head.title;
+    document.querySelector('meta[name="description"]').content=head.description;
+    for(const [property,content] of Object.entries(head.og))document.querySelector('meta[property="'+property+'"]').content=content;
+    document.querySelector('link[rel=canonical]').href=head.canonical;
+    for(const [lang,href] of Object.entries(head.alternates))document.querySelector('link[hreflang="'+lang+'"]').href=href;
+    document.querySelector('script[type="application/ld+json"]').textContent=JSON.stringify(head.schema);
+  }
+  async function translatePage(url,{pop,restored}) {
+    const language=url.pathname.split('/')[1],previous=document.documentElement.lang;
+    const id=++sequence;pending?.abort();
+    try {
+      const data=await catalog(document.body.dataset.screen),copy=data[language];
+      if(id!==sequence)return true;
+      // Validate the dictionary before changing anything. User-entered values are never translated.
+      const changes=Object.entries(copy.entries).map(([key,value])=>({el:document.querySelector('[data-i18n="'+key+'"]'),value}));
+      if(changes.some(({el,value})=>!el||[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).length!==value.text.length))return false;
+      const outgoing=state(),target=restored||outgoing;
+      for(const {el,value} of changes) {
+        const nodes=[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim());
+        nodes.forEach((node,i)=>node.textContent=value.text[i]);
+        for(const [attr,text] of Object.entries(value.attrs))if(text===null)el.removeAttribute(attr);else el.setAttribute(attr,text);
+      }
+      document.documentElement.lang=language;document.body.dataset.language=language;
+      document.body.dataset.navigation='translation';updateHead(copy.head);
+      if(!pop){history.replaceState(outgoing,'',location.href);history.pushState({...target,vezdom:true},'',url);}
+      renderedPath=url.pathname.replace(/\/$/,'');
+      page.translate(language,data[previous].messages,copy.messages);
+      window.scrollTo({left:target.x||0,top:target.y||0,behavior:'instant'});
+      return true;
+    }catch(error){return false;}
   }
   async function navigate(url,{pop=false,restored=null}={}) {
     if(document.querySelector('form[aria-busy=true]'))return;
@@ -176,8 +214,9 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit};
     if(current===next){
       ++sequence;pending?.abort();document.documentElement.classList.remove('navigating');
       if(!pop){history.replaceState(state(),'',location.href);history.pushState({vezdom:true},'',url);}
-      position(url,restored);return;
+      position(url,restored,!pop);return;
     }
+    if(current.replace(/^\/(ru|en)/,'')===next.replace(/^\/(ru|en)/,'') && await translatePage(url,{pop,restored}))return;
     const id=++sequence;pending?.abort();pending=new AbortController();
     document.documentElement.classList.add('navigating');
     try {
@@ -206,11 +245,11 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit};
     const url=new URL(link.href,location.href);
     if(url.origin!==location.origin||!route.test(url.pathname))return;
     event.preventDefault();
+    if(link.closest('.langs')&&link.hasAttribute('aria-current')){++sequence;pending?.abort();document.documentElement.classList.remove('navigating');return;}
     if(link.closest('.langs')&&url.pathname!==location.pathname){
-      // Keep the corresponding section and screen position when translating.
-      const hash=location.hash;
-      if(hash && document.getElementById(hash.slice(1)))url.hash=hash;
-      navigate(url,{restored:hash?null:{x:scrollX,y:scrollY}});
+      // Language changes preserve the actual viewport, never an old anchor.
+      url.hash='';url.search=location.search;
+      navigate(url);
     } else navigate(url);
   });
   window.addEventListener('popstate',event=>navigate(new URL(location.href),{pop:true,restored:event.state}));

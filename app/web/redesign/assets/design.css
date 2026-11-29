@@ -73,3 +73,8 @@ a:active,button:not(:disabled):active,summary:active{filter:brightness(.92)}.til
 @media(max-width:599px){#about>div>p,#about aside p{min-height:7.75em}.check>span{min-height:6.2em}}
 
 @media(max-width:599px){body[data-screen=partners] .split aside p{min-height:9.3em}}
+/* Validation and delivery messages reserve space even when their text is hidden. */
+.form-completion{min-block-size:6.2em;margin:0 0 12px;padding:0}.form-completion.is-clear{visibility:hidden}
+.form-status,.form-status:empty,.form-status:not(:empty){min-block-size:8em;margin-top:16px;padding:12px;border-left:3px solid transparent}
+.form-status.error{border-left-color:var(--error)}.form-status.success{border-left-color:var(--success)}
+@media(min-width:1100px){.form-completion{min-block-size:3.1em}.form-status,.form-status:empty,.form-status:not(:empty){min-block-size:5em}}
