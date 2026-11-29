@@ -1,3 +1,5 @@
+function mountVezdomPage() {
+const cleanups = [];
 'use strict';
 const form = document.querySelector('#request-form');
 const field = form.elements;
@@ -27,9 +29,10 @@ const banner = document.querySelector('.cookies');
 let nearForm = false;
 const syncDock = () => { const keyboard=window.visualViewport && innerHeight-window.visualViewport.height>150; dock.hidden = nearForm || !banner.hidden || form.contains(document.activeElement) || keyboard; };
 window.visualViewport?.addEventListener('resize',syncDock);
-if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+cleanups.push(() => window.visualViewport?.removeEventListener('resize',syncDock));
+if ('IntersectionObserver' in window) {const observer=new IntersectionObserver(([entry]) => {
   nearForm = entry.isIntersecting; syncDock();
-}).observe(form);
+});observer.observe(form);cleanups.push(()=>observer.disconnect());}
 form.addEventListener('focusin',syncDock);
 form.addEventListener('focusout',() => setTimeout(syncDock));
 let choice;
@@ -70,11 +73,12 @@ function checkFields() {
   field.contact.setCustomValidity(valid?'':tr('Укажите телефон с кодом страны, email или @Telegram.','Enter a phone with country code, an email or @Telegram.'));
   field.message.setCustomValidity(field.message.value.trim().length>=10?'':tr('Опишите задачу хотя бы в 10 символах.','Describe your request in at least 10 characters.'));
   limitPhoto();
-  return form.reportValidity();
+  for (const name of ['name','city']) field[name].setCustomValidity(field[name].value.trim() ? '' : tr('Заполните поле.','Complete this field.'));
+  return [...form.elements].every(el=>!el.willValidate||el.validity.valid);
 }
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  if (busy || !checkFields()) return;
+  if (busy || !checkFields()) {form.reportValidity();return;}
   if (!live && !local) {feedback('error',tr('Отправка доступна на vezdom.com и в тестовой среде VEZDOM.','Submit on vezdom.com or in the VEZDOM test environment.'));return;}
   const body = Object.fromEntries(new FormData(form));
   body.language=lang; body.consent=field.consent.checked; body.attribution={};
@@ -99,7 +103,7 @@ form.addEventListener('submit', async e => {
     form.reset();form.querySelector('details').open=false;photo.setCustomValidity('');lastPayload='';requestKey='';
   } catch(err) {
     feedback('error',err.status===429?tr('Слишком много попыток. Попробуйте позже или напишите Александру.','Too many attempts. Try later or message Alexander.'):tr('Отправку подтвердить не удалось. Данные остались в форме. Попробуйте ещё раз.','Delivery could not be confirmed. Your entries are still here. Try again.'));
-  } finally {busy=false;submit.disabled=false;submit.textContent=original;form.removeAttribute('aria-busy');statusBox.scrollIntoView({block:'nearest'});}
+  } finally {busy=false;syncSubmit();submit.textContent=original;form.removeAttribute('aria-busy');statusBox.scrollIntoView({block:'nearest'});}
 });
 const examples = {
   rental:tr('Если знаете даты, укажите срок аренды и число жильцов.','If known, add dates, rental duration and number of tenants.'),
@@ -121,6 +125,96 @@ if('IntersectionObserver' in window) {
     }
   },{threshold:.25});
   document.querySelectorAll('section[id]').forEach(section=>observer.observe(section));
+  cleanups.push(()=>observer.disconnect());
 }
 form.addEventListener('focusin',()=>window.vezdomAnalytics?.event('form_start',{kind:field.role.value}),{once:true});
 // Contact clicks are collected once by the existing analytics module.
+
+const completion = document.createElement('p');
+completion.className='quiet form-completion';completion.id='form-completion';
+completion.textContent=tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');
+submit.before(completion);submit.setAttribute('aria-describedby',completion.id);
+function syncSubmit() {const valid=checkFields();submit.disabled=busy||!valid;completion.hidden=valid;const invalid=[field.contact,field.message].find(el=>el.value.trim()&&!el.validity.valid);completion.textContent=invalid?invalid.validationMessage:tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');}
+form.addEventListener('input',syncSubmit);form.addEventListener('change',syncSubmit);
+form.addEventListener('reset',()=>queueMicrotask(syncSubmit));syncSubmit();
+return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit};
+}
+// Progressive navigation: every address still renders independently on the server.
+(() => {
+  const route = /^\/(ru|en)(\/partners)?\/?$/;
+  const drafts = new Map();
+  let page = mountVezdomPage(), pending = null, sequence = 0, renderedPath=location.pathname.replace(/\/$/,'');
+  history.scrollRestoration = 'manual';
+  const state = () => ({vezdom:true,x:scrollX,y:scrollY});
+  history.replaceState(state(),'',location.href);
+  function saveDraft() {
+    const form=document.querySelector('#request-form'),values={};
+    for(const el of form.elements) if(el.name && el.type!=='file') values[el.name]=el.type==='checkbox'?el.checked:el.value;
+    drafts.set(form.elements.role.value,{values,file:form.querySelector('[type=file]').files[0],open:form.querySelector('details').open});
+  }
+  function restoreDraft() {
+    const form=document.querySelector('#request-form'),draft=drafts.get(form.elements.role.value);
+    if(!draft)return;
+    for(const [name,value] of Object.entries(draft.values)) {
+      const el=form.elements.namedItem(name);if(!el)continue;
+      if(el.type==='checkbox')el.checked=value;else el.value=value;
+    }
+    if(draft.file){const transfer=new DataTransfer();transfer.items.add(draft.file);form.querySelector('[type=file]').files=transfer.files;}
+    form.querySelector('details').open=draft.open;
+    form.elements.category.dispatchEvent(new Event('change'));page.refresh();
+  }
+  function position(url,restored) {
+    const target=url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if(restored){window.scrollTo({left:restored.x||0,top:restored.y||0,behavior:'instant'});return;}
+    if(target){target.scrollIntoView({behavior:'instant',block:'start'});target.focus({preventScroll:true});}
+    else {window.scrollTo({top:0,left:0,behavior:'instant'});document.querySelector('#main').focus({preventScroll:true});}
+  }
+  async function navigate(url,{pop=false,restored=null}={}) {
+    if(document.querySelector('form[aria-busy=true]'))return;
+    const current=renderedPath;
+    const next=url.pathname.replace(/\/$/,'');
+    if(current===next){
+      ++sequence;pending?.abort();document.documentElement.classList.remove('navigating');
+      if(!pop){history.replaceState(state(),'',location.href);history.pushState({vezdom:true},'',url);}
+      position(url,restored);return;
+    }
+    const id=++sequence;pending?.abort();pending=new AbortController();
+    document.documentElement.classList.add('navigating');
+    try {
+      const response=await fetch(url.pathname+url.search,{signal:pending.signal,headers:{'X-VEZDOM-Navigation':'1'}});
+      if(!response.ok)throw Error('navigation');
+      const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+      if(!doc.querySelector('#request-form'))throw Error('document');
+      if(id!==sequence)return;
+      const outgoing=state();saveDraft();page.dispose();
+      // Only server-rendered page markup is inserted. User drafts are restored via value.
+      const selectors=['title','meta[name="description"]','meta[property^="og:"]','link[rel="canonical"]','link[rel="alternate"]','script[type="application/ld+json"]'];
+      for(const selector of selectors){document.head.querySelectorAll(selector).forEach(el=>el.remove());doc.head.querySelectorAll(selector).forEach(el=>document.head.append(document.importNode(el,true)));}
+      document.documentElement.lang=doc.documentElement.lang;
+      document.body.replaceWith(document.importNode(doc.body,true));document.body.dataset.navigation='client';
+      if(!pop){history.replaceState(outgoing,'',location.href);history.pushState({vezdom:true},'',url);}
+      renderedPath=next;
+      page=mountVezdomPage();restoreDraft();position(url,restored);
+    } catch(error) {
+      if(error.name!=='AbortError')location.assign(url.href);
+    } finally {if(id===sequence)document.documentElement.classList.remove('navigating');}
+  }
+  document.addEventListener('click',event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    const link=event.target.closest('a[href]');
+    if(!link||link.target||link.hasAttribute('download'))return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||!route.test(url.pathname))return;
+    event.preventDefault();
+    if(link.closest('.langs')&&url.pathname!==location.pathname){
+      // Keep the corresponding section and screen position when translating.
+      const hash=location.hash;
+      if(hash && document.getElementById(hash.slice(1)))url.hash=hash;
+      navigate(url,{restored:hash?null:{x:scrollX,y:scrollY}});
+    } else navigate(url);
+  });
+  window.addEventListener('popstate',event=>navigate(new URL(location.href),{pop:true,restored:event.state}));
+  // Store outgoing scroll positions without adding entries for ordinary scrolling.
+  let scrollTimer;
+  window.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>history.replaceState(state(),'',location.href),120);},{passive:true});
+})();

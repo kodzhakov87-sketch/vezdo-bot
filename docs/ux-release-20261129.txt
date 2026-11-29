@@ -1,0 +1,9 @@
+VEZDOM UX release — 29 November 2026
+Published to existing vezdom.com: /ru, /en, /ru/partners, /en/partners.
+Progressive History API navigation; server rendering and SEO retained. Language order RU/EN fixed. Reciprocal customer/provider navigation. Per-role in-memory form drafts retained across translation. Full-card native links and consistent pointer-aware hover, active and keyboard focus. Messenger icons and safe new tabs. Responsive shared minimum dimensions. Disabled submit until native/custom validation and consent pass; server validation retained.
+Security review: parameterised SQLite writes, escaped Telegram messages, textContent/value for user input, existing CSP/origin/rate/request-size controls. Added regression test with script, onerror and SQL payload as literal text.
+Checks: 47 Python tests passed. Four routes at 360, 390, 768, 1440 px; no horizontal overflow; bilingual section geometry compared. Browser verified SPA, history back, drafts, category selection, disabled/enabled/reset, error retention, local demo success. Public navigation and SEO head changes verified; no console errors. No physical iOS/Android test. Pointer/hover guard supplied through media queries; viewport tests alone do not emulate touch hardware.
+No production enquiries sent during this UX release. Existing manager delivery integration was unchanged.
+Backup: /root/vezdom-backups/20261129-ux/redesign-before.tar.gz.
+Previous static directory: /opt/vezdom/redesign-before-ux-20261129.
+No backend/config/database change deployed. Roll back only the static directory; preserve enquiries.

@@ -45,3 +45,22 @@ async def test_service_site_submission_and_legacy_catalog(tmp_path):
         # Preview has no configured public origin; production origin handling is shared with tested /api/leads.
         assert foreign.status==403
 
+
+@pytest.mark.asyncio
+async def test_script_and_sql_are_literal_text(tmp_path):
+    settings=EstateSettings(estate_demo=True,estate_services_enabled=True,estate_database_path=tmp_path/'safe.db',estate_catalog_path=tmp_path/'c.json',estate_preview_catalog_path=tmp_path/'p.json')
+    attack='<script>alert(1)</script><img src=x onerror=alert(2)>; DROP TABLE estate_leads; --'
+    body=sample();body['message']=attack;body['name']='<b>Test</b>'
+    async with TestClient(TestServer(create_app(settings))) as client:
+        response=await client.post('/api/service-requests',json=body)
+        assert response.status==201
+        identifier=(await response.json())['id']
+        store=LeadStore(settings.estate_database_path)
+        saved=json.loads(store.recent()[0]['payload'])
+        assert saved['answers']['message']==attack
+        notification='\n'.join(notification_messages(identifier,saved))
+        assert '<script>' not in notification and '<img ' not in notification
+        assert '&lt;script&gt;' in notification and '&lt;b&gt;Test&lt;/b&gt;' in notification
+        # SQL remains data; subsequent writes and reads still work.
+        response=await client.post('/api/service-requests',json=sample())
+        assert response.status==201 and len(store.recent())==2
