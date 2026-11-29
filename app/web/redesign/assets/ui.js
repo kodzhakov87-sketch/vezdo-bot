@@ -98,11 +98,11 @@ form.addEventListener('submit', async e => {
     if(!response.ok) throw Object.assign(new Error(),{status:response.status});
     const result=await response.json();
     if(typeof result.id!=='string'||!result.id) throw new Error();
-    feedback('success',result.demo?tr('Тестовая заявка сохранена на этом компьютере. Александр её не получит.','Test request saved on this computer. Alexander will not receive it.'):tr('Заявка принята. Александр свяжется с вами.','Request received. Alexander will contact you.'));
+    feedback('success',result.demo?tr('Тестовая заявка сохранена на этом компьютере. Менеджеру она не отправлена.','Test request saved on this computer. It was not sent to a manager.'):tr('Заявка принята. Менеджер VEZDOM свяжется с вами по указанному контакту.','Request received. A VEZDOM manager will contact you using the details provided.'));
     if(!result.demo) window.vezdomAnalytics?.event('lead_sent',{kind:body.role==='partner'?'partner':body.category});
     form.reset();form.querySelector('details').open=false;photo.setCustomValidity('');lastPayload='';requestKey='';
   } catch(err) {
-    feedback('error',err.status===429?tr('Слишком много попыток. Попробуйте позже или напишите Александру.','Too many attempts. Try later or message Alexander.'):tr('Отправку подтвердить не удалось. Данные остались в форме. Попробуйте ещё раз.','Delivery could not be confirmed. Your entries are still here. Try again.'));
+    feedback('error',err.status===429?tr('Слишком много попыток. Попробуйте позже или свяжитесь с менеджером.','Too many attempts. Try later or contact a manager.'):tr('Отправку подтвердить не удалось. Данные остались в форме. Попробуйте ещё раз.','Delivery could not be confirmed. Your entries are still here. Try again.'));
   } finally {busy=false;syncSubmit();submit.textContent=original;form.removeAttribute('aria-busy');statusBox.scrollIntoView({block:'nearest'});}
 });
 const examples = {
