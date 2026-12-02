@@ -62,7 +62,6 @@
   "Confirm the proposal": "Potvrdite ponudu",
   "Agree the price, schedule and scope before work starts.": "Dogovorite cijenu, termin i obim prije početka radova.",
   "About VEZDOM": "O servisu VEZDOM",
-  "VEZDOM connects you with service providers in Montenegro. We clarify your request, find a specialist and share their proposal. Your chosen specialist or company carries out the work.": "VEZDOM povezuje klijente i izvođače u Crnoj Gori. Razjašnjavamo zahtjev, pronalazimo stručnjaka i prenosimo njegovu ponudu. Posao obavlja izabrani stručnjak ili firma.",
   "Who gets paid": "Kome plaćate",
   "Pay the provider directly on the agreed terms. The search is free for you. The provider pays VEZDOM a commission.": "Posao plaćate izabranom izvođaču prema dogovoru. Pronalaženje izvođača je za vas besplatno. Proviziju VEZDOM-u plaća izvođač.",
   "Where to request help": "Gdje možete tražiti pomoć",
@@ -165,5 +164,6 @@
   "Add the role, schedule and terms.": "Navedite radno mjesto, raspored i uslove.",
   "Include the document type and filing country.": "Navedite vrstu dokumenta i državu predaje.",
   "Include the model, year and town.": "Navedite model, godište i grad.",
-  "Complete the required fields and confirm your consent to send.": "Za slanje popunite obavezna polja i potvrdite saglasnost."
+  "Complete the required fields and confirm your consent to send.": "Za slanje popunite obavezna polja i potvrdite saglasnost.",
+  "VEZDOM (also written VEZDO, «Вездом» or «Вездо») connects you with service providers in Montenegro. We clarify your request, find a specialist and share their proposal. Your chosen specialist or company carries out the work.": "VEZDOM (naziv se može pisati i VEZDO, «Вездом» ili «Вездо») povezuje klijente i izvođače u Crnoj Gori. Razjašnjavamo zahtjev, pronalazimo stručnjaka i prenosimo njegovu ponudu. Posao obavlja izabrani stručnjak ili firma."
 }

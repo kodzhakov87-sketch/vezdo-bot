@@ -19,19 +19,19 @@
     ],
     "scope": [
       [
-        "Посуточная аренда по датам и числу гостей.",
-        "Short stays based on dates and guest count.",
-        "Kratkoročni najam prema datumima i broju gostiju."
+        "Посуточная аренда квартиры или дома: даты заезда и выезда, число гостей.",
+        "Short-term apartment or house rental: arrival and departure dates and guest count.",
+        "Izdavanje stana ili kuće na dan: datumi dolaska i odlaska i broj gostiju."
       ],
       [
-        "Аренда на месяц, сезон или длительный срок.",
-        "Monthly, seasonal and long-term rentals.",
-        "Mjesečni, sezonski i dugoročni najam."
+        "Снять квартиру на месяц, сезон или на год: срок проживания и бюджет.",
+        "Monthly, seasonal or long-term apartment rental: length of stay and budget.",
+        "Iznajmljivanje stana na mjesec, sezonu ili godinu: trajanje boravka i budžet."
       ],
       [
-        "Подбор по району, бюджету и условиям проживания.",
-        "A search based on area, budget and living requirements.",
-        "Potraga prema lokaciji, budžetu i uslovima stanovanja."
+        "Подбор жилья с мебелью, парковкой или возможностью проживания с животными.",
+        "Help finding furnished accommodation, parking or pet-friendly rentals.",
+        "Potraga za namještenim stanom, parkingom ili smještajem koji prima ljubimce."
       ]
     ],
     "needs": [
@@ -91,19 +91,19 @@
     ],
     "scope": [
       [
-        "Сантехнические и электротехнические работы.",
-        "Plumbing and electrical work.",
-        "Vodoinstalaterski i električarski radovi."
+        "Поиск сантехника: протечка, замена смесителя, установка раковины или другой сантехники.",
+        "Finding a plumber for leaks, tap replacement, sink installation and plumbing repairs.",
+        "Pronalaženje vodoinstalatera za curenje vode, zamjenu slavine i ugradnju sanitarija."
       ],
       [
-        "Сборка мебели и мелкие работы по дому.",
-        "Furniture assembly and small household jobs.",
-        "Montaža namještaja i manji kućni radovi."
+        "Поиск электрика: розетки, выключатели, освещение и диагностика неисправностей.",
+        "Finding an electrician for sockets, switches, lighting and fault diagnosis.",
+        "Pronalaženje električara za utičnice, prekidače, rasvjetu i dijagnostiku kvarova."
       ],
       [
-        "Подбор исполнителя для ремонта квартиры или дома.",
-        "Finding a provider for apartment or house renovation.",
-        "Pronalaženje izvođača za renoviranje stana ili kuće."
+        "Мастер по дому: сборка мебели, мелкий ремонт, покраска и ремонт квартиры или дома.",
+        "Handyman and renovation requests: furniture assembly, minor repairs, painting and home refurbishment.",
+        "Kućni majstor: montaža namještaja, sitne popravke, molerski radovi i renoviranje stana ili kuće."
       ]
     ],
     "needs": [
@@ -163,19 +163,19 @@
     ],
     "scope": [
       [
-        "Чистка и обслуживание кондиционеров.",
-        "Air conditioner cleaning and servicing.",
-        "Čišćenje i održavanje klima-uređaja."
+        "Чистка и обслуживание кондиционера: мойка блоков, неприятный запах или слабое охлаждение.",
+        "Air conditioner cleaning and servicing for dirty units, unwanted smells or weak cooling.",
+        "Čišćenje i servis klima-uređaja kada se osjeća neprijatan miris ili klima slabo hladi."
       ],
       [
-        "Установка и диагностика по запросу.",
-        "Installation and diagnostics on request.",
-        "Ugradnja i dijagnostika po zahtjevu."
+        "Установка, демонтаж и ремонт кондиционера — состав работ уточняется с мастером.",
+        "Air conditioning installation, removal and repair; agree the scope with the technician.",
+        "Ugradnja, demontaža i popravka klime; obim radova dogovorite sa majstorom."
       ],
       [
-        "Ремонт бытовой техники по модели и неисправности.",
-        "Appliance repairs based on model and fault.",
-        "Popravka kućnih aparata prema modelu i kvaru."
+        "Ремонт бытовой техники: стиральная машина, холодильник или другой прибор — укажите модель и неисправность.",
+        "Appliance repair requests for washing machines, fridges and other equipment; include the model and fault.",
+        "Popravka bijele tehnike: veš-mašina, frižider ili drugi uređaj; navedite model i kvar."
       ]
     ],
     "needs": [
@@ -235,19 +235,19 @@
     ],
     "scope": [
       [
-        "Регулярная и генеральная уборка жилья.",
-        "Regular and deep home cleaning.",
-        "Redovno i generalno čišćenje smještaja."
+        "Уборка квартир и домов: разовая, регулярная или генеральная уборка.",
+        "Apartment and house cleaning: one-off, regular or deep cleaning.",
+        "Čišćenje stanova i kuća: jednokratno, redovno ili generalno čišćenje."
       ],
       [
-        "Уборка после ремонта или между заездами.",
-        "Post-renovation cleaning and guest changeovers.",
-        "Čišćenje poslije renoviranja ili između smjena gostiju."
+        "Клининг после ремонта и подготовка апартаментов перед заездом гостей.",
+        "Post-renovation cleaning and holiday apartment cleaning before guests arrive.",
+        "Čišćenje poslije renoviranja i priprema apartmana prije dolaska gostiju."
       ],
       [
-        "Химчистка диванов, кресел и матрасов по запросу.",
-        "Sofa, armchair and mattress cleaning on request.",
-        "Dubinsko pranje sofa, fotelja i dušeka po zahtjevu."
+        "Химчистка дивана, матраса, кресел и ковров: материал, размеры и возможность выезда уточняются отдельно.",
+        "Sofa, mattress, upholstery and carpet cleaning; materials, sizes and on-site availability are checked separately.",
+        "Dubinsko pranje trosjeda, dušeka, tapaciranog namještaja i tepiha; materijal, dimenzije i dolazak dogovaraju se posebno."
       ]
     ],
     "needs": [
@@ -307,19 +307,19 @@
     ],
     "scope": [
       [
-        "Переезд квартиры или небольшого офиса.",
-        "Apartment and small-office moves.",
-        "Selidbe stanova i manjih kancelarija."
+        "Переезд квартиры или офиса: перевозка вещей, упаковка и помощь с погрузкой.",
+        "Home or office moving: transporting belongings, packing and loading assistance.",
+        "Selidbe stanova i kancelarija: prevoz stvari, pakovanje i pomoć pri utovaru."
       ],
       [
-        "Доставка отдельных предметов мебели и техники.",
-        "Delivery of individual furniture items and appliances.",
-        "Dostava pojedinačnih komada namještaja i uređaja."
+        "Грузоперевозки и доставка мебели или бытовой техники — укажите габариты и маршрут.",
+        "Furniture delivery, appliance transport and bulky-item moving; include dimensions and the route.",
+        "Prevoz namještaja, bijele tehnike i kabastih stvari; navedite dimenzije i relaciju."
       ],
       [
-        "Подбор грузчиков и помощь с разборкой.",
-        "Finding movers and dismantling assistance.",
-        "Pronalaženje radnika za utovar i pomoć pri demontaži."
+        "Поиск грузчиков для подъёма на этаж, спуска и разгрузки с учётом лифта и доступа к зданию.",
+        "Finding movers for carrying items upstairs, downstairs and unloading, with lift and access details.",
+        "Pronalaženje radnika za nošenje stvari na sprat, iznošenje i istovar, uz podatke o liftu i prilazu."
       ]
     ],
     "needs": [
@@ -379,19 +379,19 @@
     ],
     "scope": [
       [
-        "Диагностика и подбор профильного сервиса.",
-        "Diagnostics and finding a specialist garage.",
-        "Dijagnostika i pronalaženje odgovarajućeg servisa."
+        "Поиск автосервиса для диагностики автомобиля и выяснения причины неисправности.",
+        "Finding a car repair garage for vehicle diagnostics and fault assessment.",
+        "Pronalaženje auto-servisa za dijagnostiku vozila i utvrđivanje kvara."
       ],
       [
-        "Плановое обслуживание и ремонт.",
-        "Routine servicing and repairs.",
-        "Redovno održavanje i popravke."
+        "Ремонт авто и техническое обслуживание: замена масла, фильтров и другие согласованные работы.",
+        "Car repairs and maintenance: oil changes, filter replacement and other agreed work.",
+        "Popravka i održavanje automobila: zamjena ulja, filtera i drugi dogovoreni radovi."
       ],
       [
-        "Шиномонтаж и уход за автомобилем.",
-        "Tyre services and car care.",
-        "Vulkanizerske usluge i njega vozila."
+        "Шиномонтаж и уход за автомобилем: замена шин, мойка или химчистка салона — уточните нужную услугу.",
+        "Tyre fitting and car care: tyre changes, car washing or interior cleaning; specify the service required.",
+        "Vulkanizerske usluge i njega vozila: zamjena guma, pranje auta ili dubinsko pranje enterijera; navedite potrebnu uslugu."
       ]
     ],
     "needs": [
@@ -451,19 +451,19 @@
     ],
     "scope": [
       [
-        "Подготовка жилья к приезду и проверка по списку.",
-        "Arrival preparation and agreed property checks.",
-        "Priprema za dolazak i provjera po dogovorenom spisku."
+        "Присмотр за квартирой или домом во время отсутствия владельца: согласованные проверки и фотоотчёт.",
+        "Property checks while the owner is away: agreed inspections and photo updates.",
+        "Obilazak stana ili kuće u odsustvu vlasnika: dogovorene provjere i foto-izvještaj."
       ],
       [
-        "Координация уборки и мелких работ.",
-        "Coordinating cleaning and small jobs.",
-        "Organizacija čišćenja i manjih radova."
+        "Подготовка жилья к приезду: уборка, проверка оборудования и передача ключей.",
+        "Preparing a home for arrival: cleaning, equipment checks and key handover.",
+        "Priprema smještaja za dolazak: čišćenje, provjera opreme i predaja ključeva."
       ],
       [
-        "Передача ключей по договорённости.",
-        "Key handover by agreement.",
-        "Predaja ključeva po dogovoru."
+        "Обслуживание апартаментов между заездами и координация мелкого ремонта.",
+        "Apartment care between guest stays and coordination of minor repairs.",
+        "Održavanje apartmana između dolazaka gostiju i organizacija sitnih popravki."
       ]
     ],
     "needs": [
@@ -523,19 +523,19 @@
     ],
     "scope": [
       [
-        "Подбор специалиста для консультации по ВНЖ.",
-        "Finding a specialist for residence consultations.",
-        "Pronalaženje stručnjaka za konsultaciju o boravku."
+        "Поиск специалиста по ВНЖ в Черногории: уточнение основания и списка документов под вашу ситуацию.",
+        "Finding a Montenegro residence permit specialist to clarify the basis and required documents for your situation.",
+        "Pronalaženje stručnjaka za privremeni boravak u Crnoj Gori radi provjere osnova i potrebne dokumentacije."
       ],
       [
-        "Помощь с подготовкой визовых документов.",
-        "Help preparing visa documents.",
-        "Pomoć pri pripremi dokumentacije za vizu."
+        "Помощь с подготовкой документов на визу: укажите страну назначения, гражданство и предполагаемую страну подачи.",
+        "Help finding visa document preparation support; specify destination, citizenship and intended application country.",
+        "Pomoć u pronalaženju podrške za pripremu dokumentacije za vizu; navedite odredište, državljanstvo i državu predaje."
       ],
       [
-        "Подбор переводчика или помощника по документам.",
-        "Finding a translator or document assistant.",
-        "Pronalaženje prevodioca ili saradnika za dokumenta."
+        "Поиск переводчика для перевода документов и уточнение необходимости заверения у профильного специалиста.",
+        "Finding a document translator and clarifying certification requirements with the relevant specialist.",
+        "Pronalaženje prevodioca za dokumenta i provjera potrebne ovjere sa odgovarajućim stručnjakom."
       ]
     ],
     "needs": [
@@ -595,19 +595,19 @@
     ],
     "scope": [
       [
-        "Подготовка описания и фотографий по договорённости.",
-        "Preparing the description and photos by agreement.",
-        "Priprema opisa i fotografija po dogovoru."
+        "Помощь в продаже автомобиля: подготовка фотографий, описания и данных для объявления.",
+        "Help selling a car: preparing photos, a description and vehicle details for a listing.",
+        "Pomoć pri prodaji automobila: priprema fotografija, opisa i podataka za oglas."
       ],
       [
-        "Размещение на согласованных площадках.",
-        "Publishing on agreed platforms.",
-        "Objavljivanje na dogovorenim platformama."
+        "Поиск специалиста для размещения объявления о продаже авто на согласованных площадках.",
+        "Finding a specialist to advertise a car for sale on agreed listing platforms.",
+        "Pronalaženje saradnika za postavljanje oglasa za prodaju auta na dogovorenim platformama."
       ],
       [
-        "Ответы на обращения и координация показов.",
-        "Responding to enquiries and coordinating viewings.",
-        "Odgovaranje na upite i organizacija razgledanja."
+        "Обработка обращений покупателей и организация показов по договорённости с владельцем.",
+        "Handling buyer enquiries and arranging viewings as agreed with the owner.",
+        "Odgovaranje na upite kupaca i organizovanje razgledanja u dogovoru sa vlasnikom."
       ]
     ],
     "needs": [
@@ -667,19 +667,19 @@
     ],
     "scope": [
       [
-        "Подбор бухгалтера для обсуждения вашей задачи.",
-        "Finding an accountant to discuss your requirements.",
-        "Pronalaženje računovođe za vaš zadatak."
+        "Поиск бухгалтера для бизнеса: отчётность, расчёты и другие задачи в рамках специализации.",
+        "Finding an accountant for business reporting, bookkeeping and relevant specialist tasks.",
+        "Pronalaženje računovođe za poslovno izvještavanje, knjigovodstvo i druge stručne zadatke."
       ],
       [
-        "Переводы и деловая коммуникация.",
-        "Translation and business communication support.",
-        "Prevođenje i poslovna komunikacija."
+        "Поиск переводчика для деловой переписки, встреч и перевода документов.",
+        "Finding a translator or interpreter for business correspondence, meetings and documents.",
+        "Pronalaženje prevodioca za poslovnu prepisku, sastanke i dokumenta."
       ],
       [
-        "Разовые и регулярные профильные задачи.",
-        "One-off and recurring specialist tasks.",
-        "Jednokratni i redovni stručni poslovi."
+        "Подбор подрядчика для операционных задач компании — опишите сферу бизнеса и ожидаемый результат.",
+        "Finding a contractor for business operations; describe your sector and the result needed.",
+        "Pronalaženje saradnika za operativne zadatke firme; opišite djelatnost i željeni rezultat."
       ]
     ],
     "needs": [
@@ -739,19 +739,19 @@
     ],
     "scope": [
       [
-        "Постоянные и сезонные роли.",
-        "Permanent and seasonal roles.",
-        "Stalna i sezonska radna mjesta."
+        "Поиск постоянных сотрудников: должность, обязанности, график и условия работы.",
+        "Permanent staff recruitment: role, duties, schedule and employment terms.",
+        "Traženje stalnih zaposlenih: radno mjesto, obaveze, raspored i uslovi rada."
       ],
       [
-        "Уточнение обязанностей, опыта и навыков.",
-        "Clarifying duties, experience and skills.",
-        "Razjašnjavanje obaveza, iskustva i vještina."
+        "Подбор сезонного персонала для бизнеса: даты сезона, число сотрудников и требования.",
+        "Seasonal staff recruitment: season dates, headcount and requirements.",
+        "Pronalaženje sezonskih radnika: datumi sezone, broj zaposlenih i zahtjevi."
       ],
       [
-        "Организация знакомства и дальнейшей связи.",
-        "Arranging introductions and follow-up contact.",
-        "Organizacija upoznavanja i daljeg kontakta."
+        "Поиск работника на конкретную задачу: срок, опыт, язык общения и способ оформления согласуются отдельно.",
+        "Finding a worker for a specific task; timing, experience, working language and engagement terms are agreed separately.",
+        "Traženje radnika za konkretan zadatak; rok, iskustvo, jezik komunikacije i način angažovanja dogovaraju se posebno."
       ]
     ],
     "needs": [
@@ -811,19 +811,19 @@
     ],
     "scope": [
       [
-        "Задачи, которые не укладываются в одну категорию.",
-        "Tasks that do not fit one category.",
-        "Zadaci koji ne pripadaju jednoj kategoriji."
+        "Помощь по дому и бытовые поручения, которые не подходят под готовые категории.",
+        "Household help and everyday errands that do not fit the listed categories.",
+        "Pomoć u kući i svakodnevni poslovi koji ne pripadaju ponuđenim kategorijama."
       ],
       [
-        "Несколько связанных поручений в одном запросе.",
-        "Several related tasks in one request.",
-        "Više povezanih poslova u jednom zahtjevu."
+        "Поиск специалиста для нестандартной задачи: опишите проблему и желаемый результат.",
+        "Finding a specialist for an unusual task; explain the problem and the result you need.",
+        "Pronalaženje stručnjaka za neuobičajen zadatak; opišite problem i željeni rezultat."
       ],
       [
-        "Уточнение объёма и нужного типа исполнителя.",
-        "Clarifying scope and provider type.",
-        "Razjašnjavanje obima i vrste izvođača."
+        "Организационная помощь: менеджер уточнит объём и проверит, можем ли подобрать исполнителя.",
+        "Coordination support: your manager clarifies the scope and checks whether a provider can be found.",
+        "Pomoć u organizaciji: menadžer će razjasniti obim i provjeriti možemo li pronaći izvođača."
       ]
     ],
     "needs": [
