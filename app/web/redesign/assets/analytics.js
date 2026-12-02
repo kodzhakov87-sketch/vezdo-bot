@@ -2,10 +2,10 @@
   let config=null,loading=false,lastPage='',page={};
   const allowed=()=>location.hostname==='vezdom.com'&&page.public&&page.consent;
   const cleanQuery=()=>{const out=new URLSearchParams();for(const key of ['utm_source','utm_medium','utm_campaign','utm_content']){const value=new URLSearchParams(location.search).get(key);if(value)out.set(key,value.slice(0,100));}return out.size?'?'+out.toString():'';};
-  const url=()=>`/${page.language}/${page.screen==='detail'?'property/'+encodeURIComponent(page.property):page.screen==='home'?'':page.screen}`+cleanQuery();
+  const url=()=>`/${page.language}/${page.screen==='detail'?'property/'+encodeURIComponent(page.property):page.screen==='home'?'':page.screen==='service'?'services/'+encodeURIComponent(page.slug):page.screen}`+cleanQuery();
   function send(name,data={}){
     if(!allowed()||!config||!window.umami)return;
-    const safe={language:page.language,screen:page.screen};
+    const safe={language:page.language,screen:page.screen};if(page.service)safe.service=page.service;
     for(const key of ['property','photo','kind','channel','seconds'])if(data[key]!==undefined)safe[key]=data[key];
     try{Promise.resolve(window.umami.track(props=>({...props,url:url(),referrer:document.referrer?new URL(document.referrer).origin:'',title:'VEZDOM',...(name?{name,data:safe}:{})}))).catch(()=>{});}catch{}
   }

@@ -45,7 +45,7 @@ async def test_four_routes_private_photo_idempotency_and_validation(tmp_path):
                 assert ('value="partner"' if suffix else 'value="client"') in text
                 assert '<script type="application/ld+json">' in text
                 assert (await client.get(route+'/',allow_redirects=False)).status==308
-        sitemap=await (await client.get('/sitemap.xml')).text();assert sitemap.count('<loc>')==4
+        sitemap=await (await client.get('/sitemap.xml')).text();assert sitemap.count('<loc>')==42
         body=request_data();first=await client.post('/api/service-requests-with-photo',data=multipart(body));assert first.status==201
         identifier=(await first.json())['id']
         again=await client.post('/api/service-requests-with-photo',data=multipart(body));assert (await again.json())['id']==identifier

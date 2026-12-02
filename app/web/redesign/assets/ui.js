@@ -7,7 +7,7 @@ const statusBox = document.querySelector('#form-status');
 const submit = form.querySelector('[type=submit]');
 let original = submit.textContent;
 let lang = document.body.dataset.language || document.documentElement.lang;
-const tr = (ru, en) => lang === 'ru' ? ru : en;
+const tr = (ru, en) => lang === 'ru' ? ru : lang === 'me' ? (window.vezdomLocale?.[en] || en) : en;
 const live = location.origin === 'https://vezdom.com';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && (document.body.dataset.demo === 'true' || document.body.dataset.staging === 'true');
 const photo = form.querySelector('[type=file]');
@@ -20,6 +20,9 @@ const limitPhoto = () => {
 };
 photo.addEventListener('change', limitPhoto);
 document.querySelectorAll('[data-category]').forEach(link => link.addEventListener('click', () => {
+  window.vezdomAnalytics?.event('service_open',{kind:link.dataset.category});
+  const target=new URL(link.href,location.href);
+  if(target.pathname!==location.pathname||target.hash!=='#request')return;
   field.category.value = link.dataset.category;
   field.category.dispatchEvent(new Event('change'));
   field.message.focus({preventScroll:true});
@@ -42,7 +45,7 @@ try {
 } catch {}
 function consentScreen() {
   banner.hidden = Boolean(choice) || !live;
-  window.vezdomAnalytics?.page({screen:document.body.dataset.screen,language:lang,property:'',public:live,consent:choice==='accept'});
+  window.vezdomAnalytics?.page({screen:document.body.dataset.screen,slug:document.body.dataset.serviceSlug,service:document.body.dataset.serviceCategory,language:lang,property:'',public:live,consent:choice==='accept'});
   syncDock();
 }
 function saveChoice(value) {
@@ -141,7 +144,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
 }
 // Progressive navigation: every address still renders independently on the server.
 (() => {
-  const route = /^\/(ru|en)(\/partners)?\/?$/;
+  const route = /^\/(ru|en|me)(\/partners|\/services\/[a-z0-9-]+)?\/?$/;
   const drafts = new Map();
   let page = mountVezdomPage(), pending = null, sequence = 0, renderedPath=location.pathname.replace(/\/$/,'');
   history.scrollRestoration = 'manual';
@@ -157,6 +160,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
     if(!draft)return;
     for(const [name,value] of Object.entries(draft.values)) {
       const el=form.elements.namedItem(name);if(!el)continue;
+      if(name==='category'&&document.body.dataset.serviceCategory)continue;
       if(el.type==='checkbox')el.checked=value;else el.value=value;
     }
     if(draft.file){const transfer=new DataTransfer();transfer.items.add(draft.file);form.querySelector('[type=file]').files=transfer.files;}
@@ -172,7 +176,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261129-scroll').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261202-services').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {
@@ -184,10 +188,10 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
     document.querySelector('script[type="application/ld+json"]').textContent=JSON.stringify(head.schema);
   }
   async function translatePage(url,{pop,restored}) {
-    const language=url.pathname.split('/')[1],previous=document.documentElement.lang;
+    const language=url.pathname.split('/')[1],previous=document.body.dataset.language;
     const id=++sequence;pending?.abort();
     try {
-      const data=await catalog(document.body.dataset.screen),copy=data[language];
+      const data=await catalog(document.body.dataset.i18nCatalog||document.body.dataset.screen),copy=data[language];
       if(id!==sequence)return true;
       // Validate the dictionary before changing anything. User-entered values are never translated.
       const changes=Object.entries(copy.entries).map(([key,value])=>({el:document.querySelector('[data-i18n="'+key+'"]'),value}));
@@ -198,7 +202,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
         nodes.forEach((node,i)=>node.textContent=value.text[i]);
         for(const [attr,text] of Object.entries(value.attrs))if(text===null)el.removeAttribute(attr);else el.setAttribute(attr,text);
       }
-      document.documentElement.lang=language;document.body.dataset.language=language;
+      document.documentElement.lang=copy.head.htmlLang||language;document.body.dataset.language=language;
       document.body.dataset.navigation='translation';updateHead(copy.head);
       if(!pop){history.replaceState(outgoing,'',location.href);history.pushState({...target,vezdom:true},'',url);}
       renderedPath=url.pathname.replace(/\/$/,'');
@@ -216,7 +220,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
       if(!pop){history.replaceState(state(),'',location.href);history.pushState({vezdom:true},'',url);}
       position(url,restored,!pop);return;
     }
-    if(current.replace(/^\/(ru|en)/,'')===next.replace(/^\/(ru|en)/,'') && await translatePage(url,{pop,restored}))return;
+    if(current.replace(/^\/(ru|en|me)/,'')===next.replace(/^\/(ru|en|me)/,'') && await translatePage(url,{pop,restored}))return;
     const id=++sequence;pending?.abort();pending=new AbortController();
     document.documentElement.classList.add('navigating');
     try {

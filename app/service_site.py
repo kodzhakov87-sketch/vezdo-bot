@@ -27,7 +27,7 @@ def validate_service_request(value: dict) -> dict:
     language=value.get('language','ru')
     category=value.get('category')
     role=value.get('role','client')
-    if language not in {'ru','en'} or category not in CATEGORIES or role not in {'client','partner'} or value.get('consent') is not True:
+    if language not in {'ru','en','me'} or category not in CATEGORIES or role not in {'client','partner'} or value.get('consent') is not True:
         raise ValueError('Invalid selection or consent')
     payment=value.get('payment','discuss')
     if payment not in {'discuss','cash','invoice'}:raise ValueError('Invalid payment')
@@ -74,17 +74,19 @@ def notification_messages(identifier: str, value: dict) -> list[str]:
     return chunks
 
 
-def render_service_document(web_dir: Path, language: str, base: str, demo: bool, *, partners=False, attachments=False, staging=False, verification="") -> str:
-    language=language if language in {'ru','en'} else 'en'
+def render_service_document(web_dir: Path, language: str, base: str, demo: bool, *, partners=False, attachments=False, staging=False, verification="", service_slug=None) -> str:
+    language=language if language in {'ru','en','me'} else 'en'
     path=web_dir/'redesign'/language
     if partners:path=path/'partners'
+    if service_slug:path=path/'services'/service_slug
     document=(path/'index.html').read_text(encoding='utf-8')
     # The four archive pages retain their own canonical, alternate and structured data.
-    document=document.replace('<html lang="'+language+'">','<html lang="'+language+'" translate="no">')
+    document=re.sub(r'<html lang="([^"]+)">',lambda m:'<html lang="'+m[1]+'" translate="no">',document,count=1)
     document=document.replace('<body ', '<body data-demo="'+str(demo).lower()+'" data-staging="'+str(staging).lower()+'" data-attachments="'+('ready' if attachments else 'disabled')+'" ',1)
     if verification:
         document=document.replace('</head>', '<meta name="google-site-verification" content="'+html.escape(verification, quote=True)+'">\n</head>',1)
     if demo or staging:
         note=('ТЕСТОВАЯ СРЕДА. Заявки помечены ТЕСТ и отправляются менеджеру.' if staging else 'Локальный предпросмотр. Заявки не отправляются менеджеру.') if language=='ru' else ('STAGING. Requests are labelled TEST and delivered to the manager.' if staging else 'Local preview. Requests are not sent to the manager.')
+        if language=='me':note='TESTNO OKRUŽENJE. Zahtjevi su označeni kao TEST i šalju se menadžeru.' if staging else 'Lokalni prikaz. Zahtjevi se ne šalju menadžeru.'
         document=document.replace('<main ', '<div class="environment-note">'+note+'</div><main ',1)
     return document

@@ -1,0 +1,866 @@
+[
+  {
+    "slug": "rentals",
+    "category": "rental",
+    "name": [
+      "Аренда жилья в Черногории",
+      "Home rentals in Montenegro",
+      "Najam smještaja u Crnoj Gori"
+    ],
+    "title": [
+      "Аренда жилья в Черногории",
+      "Home rentals in Montenegro",
+      "Najam smještaja u Crnoj Gori"
+    ],
+    "lead": [
+      "Квартира или дом на несколько дней, месяцев или на год: VEZDOM уточнит ваши пожелания и подберёт специалиста для поиска жилья.",
+      "Apartments and houses for days, months or a year: VEZDOM clarifies your needs and finds a specialist to help with the search.",
+      "Stan ili kuća na nekoliko dana, mjeseci ili godinu: VEZDOM razjašnjava vaše potrebe i pronalazi saradnika za potragu."
+    ],
+    "scope": [
+      [
+        "Посуточная аренда по датам и числу гостей.",
+        "Short stays based on dates and guest count.",
+        "Kratkoročni najam prema datumima i broju gostiju."
+      ],
+      [
+        "Аренда на месяц, сезон или длительный срок.",
+        "Monthly, seasonal and long-term rentals.",
+        "Mjesečni, sezonski i dugoročni najam."
+      ],
+      [
+        "Подбор по району, бюджету и условиям проживания.",
+        "A search based on area, budget and living requirements.",
+        "Potraga prema lokaciji, budžetu i uslovima stanovanja."
+      ]
+    ],
+    "needs": [
+      [
+        "Город и приемлемые районы.",
+        "Town and acceptable areas.",
+        "Grad i prihvatljiva naselja."
+      ],
+      [
+        "Даты, срок и количество жильцов.",
+        "Dates, duration and number of occupants.",
+        "Datumi, trajanje i broj stanara."
+      ],
+      [
+        "Бюджет, мебель, парковка и животные, если это важно.",
+        "Budget, furniture, parking and pets if relevant.",
+        "Budžet, namještaj, parking i ljubimci ako je važno."
+      ]
+    ],
+    "note": [
+      "Арендную плату, депозит, коммунальные расходы, просмотр и передачу ключей согласуют по выбранному варианту. Свободные объекты и возможность подбора менеджер подтверждает отдельно.",
+      "Rent, deposit, utilities, viewings and key handover are agreed for the selected property. Availability and search feasibility are confirmed separately.",
+      "Najamnina, depozit, komunalni troškovi, razgledanje i ključevi dogovaraju se za konkretan smještaj. Dostupnost i mogućnost potrage potvrđujemo posebno."
+    ],
+    "faq": [
+      [
+        [
+          "Можно начать поиск из другой страны?",
+          "Can I start the search from abroad?",
+          "Mogu li početi potragu iz inostranstva?"
+        ],
+        [
+          "Да. Оставьте контакт и удобное время. Возможность видеопросмотра и личного осмотра уточняется с выбранным специалистом.",
+          "Yes. Leave contact details and a convenient time. Video and in-person viewings must be arranged with the selected specialist.",
+          "Da. Ostavite kontakt i vrijeme koje vam odgovara. Video-razgledanje i lični obilazak dogovaraju se sa izabranim saradnikom."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "home-repair",
+    "category": "home",
+    "name": [
+      "Дом и ремонт в Черногории",
+      "Home repairs in Montenegro",
+      "Kućne popravke u Crnoj Gori"
+    ],
+    "title": [
+      "Дом и ремонт в Черногории",
+      "Home repairs in Montenegro",
+      "Kućne popravke u Crnoj Gori"
+    ],
+    "lead": [
+      "Нужны сантехник, электрик, сборка мебели или ремонт жилья? Опишите задачу — VEZDOM найдёт исполнителя под нужный объём.",
+      "Need plumbing, electrical work, furniture assembly or renovation? Describe the task and VEZDOM will find a provider for the scope.",
+      "Treba vam vodoinstalater, električar, montaža namještaja ili renoviranje? Opišite posao, a VEZDOM će potražiti izvođača."
+    ],
+    "scope": [
+      [
+        "Сантехнические и электротехнические работы.",
+        "Plumbing and electrical work.",
+        "Vodoinstalaterski i električarski radovi."
+      ],
+      [
+        "Сборка мебели и мелкие работы по дому.",
+        "Furniture assembly and small household jobs.",
+        "Montaža namještaja i manji kućni radovi."
+      ],
+      [
+        "Подбор исполнителя для ремонта квартиры или дома.",
+        "Finding a provider for apartment or house renovation.",
+        "Pronalaženje izvođača za renoviranje stana ili kuće."
+      ]
+    ],
+    "needs": [
+      [
+        "Проблема или желаемый результат.",
+        "The problem or desired outcome.",
+        "Problem ili željeni rezultat."
+      ],
+      [
+        "Город, состояние помещения и доступ.",
+        "Town, property condition and access.",
+        "Grad, stanje prostora i pristup."
+      ],
+      [
+        "Объём, сроки и одно фото при необходимости.",
+        "Scope, timing and one optional photo.",
+        "Obim, rok i jedna fotografija po potrebi."
+      ]
+    ],
+    "note": [
+      "Уточните, нужны ли закупка материалов, выезд и диагностика. Их стоимость и дополнительные работы согласуются заранее. Для сложного ремонта может понадобиться осмотр.",
+      "Mention materials, purchasing assistance, travel and diagnostics. Costs and additional jobs are agreed beforehand. Complex work may require an inspection.",
+      "Navedite materijal, pomoć pri nabavci, dolazak i dijagnostiku. Troškovi i dodatni radovi dogovaraju se unaprijed. Za složen posao može biti potreban obilazak."
+    ],
+    "faq": [
+      [
+        [
+          "Можно объединить несколько мелких задач?",
+          "Can I combine several small jobs?",
+          "Mogu li spojiti više manjih poslova?"
+        ],
+        [
+          "Да. Перечислите их в одном обращении: менеджер проверит, сможет ли один исполнитель выполнить весь объём.",
+          "Yes. List them in one request so the manager can check whether one provider can complete all the work.",
+          "Da. Navedite ih u jednom zahtjevu kako bi menadžer provjerio može li jedan izvođač završiti sve radove."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "air-conditioning-appliances",
+    "category": "climate",
+    "name": [
+      "Кондиционеры и техника в Черногории",
+      "AC and appliance services in Montenegro",
+      "Klima-uređaji i tehnika u Crnoj Gori"
+    ],
+    "title": [
+      "Кондиционеры и техника в Черногории",
+      "AC and appliance services in Montenegro",
+      "Klima-uređaji i tehnika u Crnoj Gori"
+    ],
+    "lead": [
+      "Чистка и установка кондиционера, диагностика или ремонт бытового прибора: VEZDOM подберёт профильного специалиста.",
+      "AC cleaning and installation, diagnostics or appliance repair: VEZDOM finds a suitable specialist.",
+      "Čišćenje i ugradnja klime, dijagnostika ili popravka aparata: VEZDOM pronalazi odgovarajućeg stručnjaka."
+    ],
+    "scope": [
+      [
+        "Чистка и обслуживание кондиционеров.",
+        "Air conditioner cleaning and servicing.",
+        "Čišćenje i održavanje klima-uređaja."
+      ],
+      [
+        "Установка и диагностика по запросу.",
+        "Installation and diagnostics on request.",
+        "Ugradnja i dijagnostika po zahtjevu."
+      ],
+      [
+        "Ремонт бытовой техники по модели и неисправности.",
+        "Appliance repairs based on model and fault.",
+        "Popravka kućnih aparata prema modelu i kvaru."
+      ]
+    ],
+    "needs": [
+      [
+        "Тип прибора, марка и модель.",
+        "Appliance type, make and model.",
+        "Vrsta uređaja, marka i model."
+      ],
+      [
+        "Симптомы, количество приборов и доступ к ним.",
+        "Symptoms, number of units and access.",
+        "Opis problema, broj uređaja i pristup."
+      ],
+      [
+        "Город, удобное время и фото при необходимости.",
+        "Town, preferred time and an optional photo.",
+        "Grad, odgovarajuće vrijeme i fotografija po potrebi."
+      ]
+    ],
+    "note": [
+      "Специалист уточнит необходимость деталей, расходных материалов и отдельной диагностики. Для наружного блока важен доступ. Возможность и стоимость ремонта подтверждаются после оценки.",
+      "The specialist checks parts, supplies and diagnostic requirements. Outdoor-unit access matters. Repair feasibility and cost are confirmed after assessment.",
+      "Stručnjak provjerava djelove, materijal i potrebu za dijagnostikom. Važan je pristup spoljnoj jedinici. Mogućnost i cijena popravke potvrđuju se nakon procjene."
+    ],
+    "faq": [
+      [
+        [
+          "Можно назвать стоимость до диагностики?",
+          "Can a repair be quoted before diagnostics?",
+          "Može li se cijena znati prije dijagnostike?"
+        ],
+        [
+          "Точная цена может быть неизвестна. До визита согласуются условия диагностики, после оценки — состав ремонта и расходы.",
+          "An exact price may be unknown. Diagnostic terms are agreed before the visit; repair scope and cost follow the assessment.",
+          "Tačna cijena može biti nepoznata. Uslovi dijagnostike dogovaraju se prije dolaska, a radovi i troškovi nakon procjene."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "cleaning",
+    "category": "cleaning",
+    "name": [
+      "Уборка и химчистка в Черногории",
+      "Cleaning and upholstery care in Montenegro",
+      "Čišćenje i dubinsko pranje u Crnoj Gori"
+    ],
+    "title": [
+      "Уборка и химчистка в Черногории",
+      "Cleaning and upholstery care in Montenegro",
+      "Čišćenje i dubinsko pranje u Crnoj Gori"
+    ],
+    "lead": [
+      "Регулярная уборка, подготовка после ремонта или химчистка мебели: VEZDOM уточнит объём и подберёт исполнителя.",
+      "Regular cleaning, post-renovation cleaning or upholstery care: VEZDOM clarifies the scope and finds a provider.",
+      "Redovno čišćenje, čišćenje poslije renoviranja ili dubinsko pranje: VEZDOM razjašnjava obim i pronalazi izvođača."
+    ],
+    "scope": [
+      [
+        "Регулярная и генеральная уборка жилья.",
+        "Regular and deep home cleaning.",
+        "Redovno i generalno čišćenje smještaja."
+      ],
+      [
+        "Уборка после ремонта или между заездами.",
+        "Post-renovation cleaning and guest changeovers.",
+        "Čišćenje poslije renoviranja ili između smjena gostiju."
+      ],
+      [
+        "Химчистка диванов, кресел и матрасов по запросу.",
+        "Sofa, armchair and mattress cleaning on request.",
+        "Dubinsko pranje sofa, fotelja i dušeka po zahtjevu."
+      ]
+    ],
+    "needs": [
+      [
+        "Площадь, комнаты и тип уборки.",
+        "Floor area, rooms and cleaning type.",
+        "Površina, prostorije i vrsta čišćenja."
+      ],
+      [
+        "Состояние помещения или мебели.",
+        "Property or furniture condition.",
+        "Stanje prostora ili namještaja."
+      ],
+      [
+        "Город, дата и условия доступа.",
+        "Town, date and access arrangements.",
+        "Grad, datum i uslovi pristupa."
+      ]
+    ],
+    "note": [
+      "Отдельно укажите окна, балкон, технику внутри и смену белья. Состав уборки, средства, оборудование и выезд согласуются заранее. Для химчистки важны материал и характер загрязнения.",
+      "Mention windows, balconies, appliance interiors and linen changes separately. Scope, supplies, equipment and travel are agreed in advance. Upholstery material and stains matter.",
+      "Posebno navedite prozore, balkon, unutrašnjost aparata i promjenu posteljine. Obim, sredstva, oprema i dolazak dogovaraju se unaprijed. Važni su materijal i vrsta fleka."
+    ],
+    "faq": [
+      [
+        [
+          "Гарантировано ли удаление всех пятен?",
+          "Is removal of every stain guaranteed?",
+          "Da li se garantuje uklanjanje svih fleka?"
+        ],
+        [
+          "Нет. Материал, давность и происхождение загрязнения влияют на результат. Ожидания и ограничения обсудите с исполнителем до заказа.",
+          "No. Material, stain age and cause affect the result. Discuss expectations and limitations with the provider before booking.",
+          "Ne. Materijal, starost i porijeklo fleke utiču na rezultat. Očekivanja i ograničenja dogovorite sa izvođačem prije naručivanja."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "moving-delivery",
+    "category": "moving",
+    "name": [
+      "Переезды и доставка в Черногории",
+      "Moving and delivery in Montenegro",
+      "Selidbe i dostava u Crnoj Gori"
+    ],
+    "title": [
+      "Переезды и доставка в Черногории",
+      "Moving and delivery in Montenegro",
+      "Selidbe i dostava u Crnoj Gori"
+    ],
+    "lead": [
+      "Нужно перевезти вещи, мебель или технику? VEZDOM подберёт исполнителя под маршрут и объём, уточнит погрузку и условия.",
+      "Need to transport belongings, furniture or appliances? VEZDOM finds a provider for the route and load and clarifies handling and terms.",
+      "Treba prevesti stvari, namještaj ili uređaje? VEZDOM pronalazi izvođača prema relaciji i količini i razjašnjava utovar i uslove."
+    ],
+    "scope": [
+      [
+        "Переезд квартиры или небольшого офиса.",
+        "Apartment and small-office moves.",
+        "Selidbe stanova i manjih kancelarija."
+      ],
+      [
+        "Доставка отдельных предметов мебели и техники.",
+        "Delivery of individual furniture items and appliances.",
+        "Dostava pojedinačnih komada namještaja i uređaja."
+      ],
+      [
+        "Подбор грузчиков и помощь с разборкой.",
+        "Finding movers and dismantling assistance.",
+        "Pronalaženje radnika za utovar i pomoć pri demontaži."
+      ]
+    ],
+    "needs": [
+      [
+        "Точки маршрута и желаемая дата.",
+        "Route and preferred date.",
+        "Relacija i željeni datum."
+      ],
+      [
+        "Перечень вещей, размеры и объём.",
+        "Items, dimensions and load size.",
+        "Spisak, dimenzije i količina stvari."
+      ],
+      [
+        "Этажи, лифт, подъезд машины и помощь с переноской.",
+        "Floors, lifts, vehicle access and carrying assistance.",
+        "Spratovi, lift, pristup vozila i pomoć pri nošenju."
+      ]
+    ],
+    "note": [
+      "Упаковка, подъём, сборка, ожидание и дополнительные остановки согласуются отдельно. Для крупных, хрупких и нестандартных предметов нужны подробности, чтобы проверить возможность перевозки.",
+      "Packing, lifting, assembly, waiting and extra stops are agreed separately. Large, fragile and unusual items need details so transport feasibility can be checked.",
+      "Pakovanje, unošenje, montaža, čekanje i dodatna stajanja dogovaraju se posebno. Za velike, lomljive i nestandardne predmete potrebni su detalji radi provjere mogućnosti prevoza."
+    ],
+    "faq": [
+      [
+        [
+          "Можно перевезти только один предмет?",
+          "Can I transport just one item?",
+          "Mogu li prevesti samo jedan predmet?"
+        ],
+        [
+          "Да. Укажите размеры, маршрут и доступ. Подбор транспорта не означает, что погрузка и подъём уже включены: это нужно согласовать.",
+          "Yes. Include dimensions, route and access. Vehicle matching does not mean loading and lifting are included; these must be agreed.",
+          "Da. Navedite dimenzije, relaciju i pristup. Pronalaženje vozila ne znači da su utovar i unošenje uključeni; to treba dogovoriti."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "car-service",
+    "category": "auto",
+    "name": [
+      "Автосервис в Черногории",
+      "Car services in Montenegro",
+      "Auto-servis u Crnoj Gori"
+    ],
+    "title": [
+      "Автосервис в Черногории",
+      "Car services in Montenegro",
+      "Auto-servis u Crnoj Gori"
+    ],
+    "lead": [
+      "Нужны диагностика, обслуживание, ремонт или шиномонтаж? Опишите автомобиль и задачу — VEZDOM найдёт подходящий сервис.",
+      "Need diagnostics, servicing, repairs or tyre work? Describe your car and the task: VEZDOM finds a suitable service.",
+      "Potrebni su dijagnostika, održavanje, popravka ili vulkanizerske usluge? Opišite vozilo i posao, a VEZDOM će pronaći servis."
+    ],
+    "scope": [
+      [
+        "Диагностика и подбор профильного сервиса.",
+        "Diagnostics and finding a specialist garage.",
+        "Dijagnostika i pronalaženje odgovarajućeg servisa."
+      ],
+      [
+        "Плановое обслуживание и ремонт.",
+        "Routine servicing and repairs.",
+        "Redovno održavanje i popravke."
+      ],
+      [
+        "Шиномонтаж и уход за автомобилем.",
+        "Tyre services and car care.",
+        "Vulkanizerske usluge i njega vozila."
+      ]
+    ],
+    "needs": [
+      [
+        "Марка, модель, год и двигатель, если известны.",
+        "Make, model, year and engine if known.",
+        "Marka, model, godište i motor ako su poznati."
+      ],
+      [
+        "Симптомы и что уже проверялось.",
+        "Symptoms and previous checks.",
+        "Simptomi i prethodne provjere."
+      ],
+      [
+        "Город, доступность машины и желаемый срок.",
+        "Town, vehicle availability and preferred timing.",
+        "Grad, dostupnost vozila i željeni termin."
+      ]
+    ],
+    "note": [
+      "Для первого обращения достаточно описания без документов на машину. Диагностику, запчасти, работу и условия гарантии согласуют с сервисом. Возможность записи подтверждается после уточнения задачи.",
+      "A description without vehicle documents is enough initially. Diagnostics, parts, labour and warranty terms are agreed with the garage. Booking is confirmed after clarification.",
+      "Za prvi kontakt dovoljan je opis bez dokumenata vozila. Dijagnostiku, djelove, rad i garanciju dogovarate sa servisom. Termin se potvrđuje nakon razjašnjenja zahtjeva."
+    ],
+    "faq": [
+      [
+        [
+          "Вы подбираете сервис по марке машины?",
+          "Can you find a garage for my car make?",
+          "Možete li pronaći servis za marku mog vozila?"
+        ],
+        [
+          "Укажите марку, модель и проблему. Менеджер проверит специализацию и возможность принять запрос. Точная цена может потребовать диагностики.",
+          "Include the make, model and problem. The manager checks specialisation and availability. An exact price may require diagnostics.",
+          "Navedite marku, model i problem. Menadžer provjerava specijalizaciju i dostupnost. Tačna cijena može zahtijevati dijagnostiku."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "property-care",
+    "category": "property-care",
+    "name": [
+      "Присмотр за жильём в Черногории",
+      "Property care in Montenegro",
+      "Briga o nekretnini u Crnoj Gori"
+    ],
+    "title": [
+      "Присмотр за жильём в Черногории",
+      "Property care in Montenegro",
+      "Briga o nekretnini u Crnoj Gori"
+    ],
+    "lead": [
+      "Нужно подготовить жильё к приезду или организовать помощь между заездами? VEZDOM подберёт исполнителя для согласованных хозяйственных задач.",
+      "Need arrival preparation or help between guest stays? VEZDOM finds a provider for agreed property-care tasks.",
+      "Treba pripremiti smještaj za dolazak ili organizovati pomoć između smjena gostiju? VEZDOM pronalazi izvođača za dogovorene poslove."
+    ],
+    "scope": [
+      [
+        "Подготовка жилья к приезду и проверка по списку.",
+        "Arrival preparation and agreed property checks.",
+        "Priprema za dolazak i provjera po dogovorenom spisku."
+      ],
+      [
+        "Координация уборки и мелких работ.",
+        "Coordinating cleaning and small jobs.",
+        "Organizacija čišćenja i manjih radova."
+      ],
+      [
+        "Передача ключей по договорённости.",
+        "Key handover by agreement.",
+        "Predaja ključeva po dogovoru."
+      ]
+    ],
+    "needs": [
+      [
+        "Город, тип жилья и поручения.",
+        "Town, property type and task list.",
+        "Grad, vrsta smještaja i zadaci."
+      ],
+      [
+        "Даты, периодичность и условия доступа.",
+        "Dates, frequency and access.",
+        "Datumi, učestalost i pristup."
+      ],
+      [
+        "Формат отчёта и кто одобряет дополнительные работы.",
+        "Reporting and who approves additional work.",
+        "Izvještavanje i ko odobrava dodatne radove."
+      ]
+    ],
+    "note": [
+      "Доступ в жильё, хранение ключей и границы поручений согласуются с исполнителем. Подбор помощи не означает охрану объекта или полное управление арендой; такой объём обсуждается отдельно.",
+      "Access, key handling and task limits are agreed with the provider. Matching assistance does not imply security services or full rental management; a wider scope must be discussed separately.",
+      "Pristup, čuvanje ključeva i granice zadataka dogovaraju se sa izvođačem. Posredovanje ne podrazumijeva čuvanje objekta ni potpuno upravljanje najmom; širi obim se posebno dogovara."
+    ],
+    "faq": [
+      [
+        [
+          "Можно объединить присмотр с уборкой?",
+          "Can property checks include cleaning?",
+          "Mogu li se obilazak i čišćenje spojiti?"
+        ],
+        [
+          "Да, перечислите все задачи и условия доступа. Возможность объединения и стоимость подтвердим в предложении.",
+          "Yes. List all tasks and access arrangements. Combined availability and cost are confirmed in the proposal.",
+          "Da. Navedite sve zadatke i uslove pristupa. Mogućnost spajanja i cijena potvrđuju se u ponudi."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "residence-visas-documents",
+    "category": "documents",
+    "name": [
+      "ВНЖ, визы и документы",
+      "Residence, visas and documents",
+      "Boravak, vize i dokumenta"
+    ],
+    "title": [
+      "ВНЖ, визы и документы",
+      "Residence, visas and documents",
+      "Boravak, vize i dokumenta"
+    ],
+    "lead": [
+      "Нужна консультация по ВНЖ, визовой подаче или подготовке документов? VEZDOM подберёт профильного специалиста для рассмотрения вашей задачи.",
+      "Need advice on residence, a visa application or document preparation? VEZDOM finds a relevant specialist to consider your situation.",
+      "Potrebna je konsultacija o boravku, vizi ili dokumentaciji? VEZDOM pronalazi odgovarajućeg stručnjaka koji može razmotriti vaš zahtjev."
+    ],
+    "scope": [
+      [
+        "Подбор специалиста для консультации по ВНЖ.",
+        "Finding a specialist for residence consultations.",
+        "Pronalaženje stručnjaka za konsultaciju o boravku."
+      ],
+      [
+        "Помощь с подготовкой визовых документов.",
+        "Help preparing visa documents.",
+        "Pomoć pri pripremi dokumentacije za vizu."
+      ],
+      [
+        "Подбор переводчика или помощника по документам.",
+        "Finding a translator or document assistant.",
+        "Pronalaženje prevodioca ili saradnika za dokumenta."
+      ]
+    ],
+    "needs": [
+      [
+        "Общий вопрос без копий личных документов.",
+        "A general description without personal-document copies.",
+        "Opšti opis bez kopija ličnih dokumenata."
+      ],
+      [
+        "Страна, тип подачи и предполагаемый срок.",
+        "Country, application type and intended timing.",
+        "Država, vrsta zahtjeva i planirani rok."
+      ],
+      [
+        "Что уже сделано и какая помощь нужна.",
+        "What is already done and what help is needed.",
+        "Šta je već urađeno i kakva pomoć je potrebna."
+      ]
+    ],
+    "note": [
+      "Если рассматриваете подачу через Сербию, Боснию и Герцеговину или Россию, укажите это. Возможность подачи и актуальные требования проверяет специалист под вашу ситуацию. Не прикладывайте паспорта и банковские данные.",
+      "Mention Serbia, Bosnia and Herzegovina or Russia if relevant to your planned application. A specialist checks eligibility and current requirements for your situation. Do not attach passports or banking details.",
+      "Navedite Srbiju, Bosnu i Hercegovinu ili Rusiju ako su važne za planiranu predaju. Stručnjak provjerava mogućnost predaje i aktuelne uslove za vašu situaciju. Ne prilažite pasoše ni bankarske podatke."
+    ],
+    "faq": [
+      [
+        [
+          "Вы гарантируете визу или ВНЖ?",
+          "Do you guarantee a visa or residence permit?",
+          "Da li garantujete vizu ili boravak?"
+        ],
+        [
+          "Нет. VEZDOM организует подбор помощи. Решение принимает уполномоченный орган; объём консультации и расходы согласуются со специалистом.",
+          "No. VEZDOM arranges specialist matching. The relevant authority makes the decision; advice scope and costs are agreed with the specialist.",
+          "Ne. VEZDOM organizuje pronalaženje pomoći. Odluku donosi nadležni organ; obim konsultacije i troškovi dogovaraju se sa stručnjakom."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "car-sale-assistance",
+    "category": "car-sale",
+    "name": [
+      "Помощь с продажей автомобиля",
+      "Help selling your car",
+      "Pomoć pri prodaji vozila"
+    ],
+    "title": [
+      "Помощь с продажей автомобиля",
+      "Help selling your car",
+      "Pomoć pri prodaji vozila"
+    ],
+    "lead": [
+      "Нет времени разместить объявление и отвечать покупателям? VEZDOM найдёт помощника для согласованных этапов продажи автомобиля.",
+      "No time to publish a listing and answer buyers? VEZDOM finds help for the agreed stages of selling your vehicle.",
+      "Nemate vremena za oglas i razgovore sa kupcima? VEZDOM pronalazi saradnika za dogovorene korake pri prodaji vozila."
+    ],
+    "scope": [
+      [
+        "Подготовка описания и фотографий по договорённости.",
+        "Preparing the description and photos by agreement.",
+        "Priprema opisa i fotografija po dogovoru."
+      ],
+      [
+        "Размещение на согласованных площадках.",
+        "Publishing on agreed platforms.",
+        "Objavljivanje na dogovorenim platformama."
+      ],
+      [
+        "Ответы на обращения и координация показов.",
+        "Responding to enquiries and coordinating viewings.",
+        "Odgovaranje na upite i organizacija razgledanja."
+      ]
+    ],
+    "needs": [
+      [
+        "Марка, модель, год, город и состояние.",
+        "Make, model, year, town and condition.",
+        "Marka, model, godište, grad i stanje."
+      ],
+      [
+        "Желаемая цена и задачи помощника.",
+        "Asking price and tasks to delegate.",
+        "Željena cijena i zadaci saradnika."
+      ],
+      [
+        "Готовые фотографии и возможность показов.",
+        "Available photos and viewing arrangements.",
+        "Postojeće fotografije i mogućnost razgledanja."
+      ]
+    ],
+    "note": [
+      "Площадки, расходы на рекламу, вознаграждение и правила общения с покупателями согласуются заранее. Подбор помощника не означает выкуп автомобиля или гарантированный срок продажи.",
+      "Agree platforms, advertising costs, fees and buyer communication in advance. Matching an assistant does not imply purchasing the vehicle or guaranteeing a sale deadline.",
+      "Platforme, troškove oglašavanja, naknadu i komunikaciju sa kupcima dogovorite unaprijed. Pronalaženje saradnika ne znači otkup vozila ni garantovani rok prodaje."
+    ],
+    "faq": [
+      [
+        [
+          "Можно заказать только размещение объявления?",
+          "Can I request listing assistance only?",
+          "Mogu li tražiti samo objavljivanje oglasa?"
+        ],
+        [
+          "Да. Разделите действия, которые берёте на себя и хотите передать помощнику. Изменения цены и передачу контактов тоже нужно согласовать.",
+          "Yes. Specify which tasks you will handle and which to delegate. Price changes and contact sharing must also be agreed.",
+          "Da. Navedite šta radite sami, a šta povjeravate saradniku. Promjene cijene i dijeljenje kontakata takođe treba dogovoriti."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "business-support",
+    "category": "business",
+    "name": [
+      "Помощь бизнесу в Черногории",
+      "Business support in Montenegro",
+      "Podrška poslovanju u Crnoj Gori"
+    ],
+    "title": [
+      "Помощь бизнесу в Черногории",
+      "Business support in Montenegro",
+      "Podrška poslovanju u Crnoj Gori"
+    ],
+    "lead": [
+      "Нужен бухгалтер, переводчик или специалист под задачу компании? VEZDOM поможет уточнить запрос и подобрать исполнителя.",
+      "Need an accountant, translator or specialist for a business task? VEZDOM helps clarify the brief and find a provider.",
+      "Treba vam računovođa, prevodilac ili stručnjak za poslovni zadatak? VEZDOM pomaže da razjasnite zahtjev i pronađete saradnika."
+    ],
+    "scope": [
+      [
+        "Подбор бухгалтера для обсуждения вашей задачи.",
+        "Finding an accountant to discuss your requirements.",
+        "Pronalaženje računovođe za vaš zadatak."
+      ],
+      [
+        "Переводы и деловая коммуникация.",
+        "Translation and business communication support.",
+        "Prevođenje i poslovna komunikacija."
+      ],
+      [
+        "Разовые и регулярные профильные задачи.",
+        "One-off and recurring specialist tasks.",
+        "Jednokratni i redovni stručni poslovi."
+      ]
+    ],
+    "needs": [
+      [
+        "Задача и ожидаемый результат.",
+        "Task and expected outcome.",
+        "Zadatak i očekivani rezultat."
+      ],
+      [
+        "Город, язык работы и формат сотрудничества.",
+        "Town, working language and arrangement.",
+        "Grad, jezik rada i način saradnje."
+      ],
+      [
+        "Сроки, объём и требования к квалификации.",
+        "Timing, scope and qualification requirements.",
+        "Rokovi, obim i potrebne kvalifikacije."
+      ]
+    ],
+    "note": [
+      "Через форму достаточно общего описания. Финансовые документы, пароли и доступы к системам не нужны. Компетенции, конфиденциальность и перечень услуг согласуются со специалистом до передачи материалов.",
+      "A general description is enough. Financial records, passwords and system access are not required. Qualifications, confidentiality and scope are agreed with the specialist before sharing materials.",
+      "Dovoljan je opšti opis. Finansijska dokumenta, lozinke i pristupi nijesu potrebni. Kvalifikacije, povjerljivost i obim dogovaraju se sa stručnjakom prije dostavljanja materijala."
+    ],
+    "faq": [
+      [
+        [
+          "Вы сами оказываете профессиональные консультации?",
+          "Do you provide professional advice directly?",
+          "Da li direktno pružate stručne konsultacije?"
+        ],
+        [
+          "VEZDOM занимается подбором. Консультацию и работу выполняет выбранный специалист в пределах согласованного объёма.",
+          "VEZDOM arranges matching. Advice and work are provided by the selected specialist within the agreed scope.",
+          "VEZDOM organizuje pronalaženje saradnika. Konsultaciju i posao obavlja izabrani stručnjak u dogovorenom obimu."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "staff-recruitment",
+    "category": "staff",
+    "name": [
+      "Поиск сотрудников в Черногории",
+      "Find employees in Montenegro",
+      "Pronalaženje zaposlenih u Crnoj Gori"
+    ],
+    "title": [
+      "Поиск сотрудников в Черногории",
+      "Find employees in Montenegro",
+      "Pronalaženje zaposlenih u Crnoj Gori"
+    ],
+    "lead": [
+      "Ищете постоянного или сезонного сотрудника? Опишите роль — VEZDOM уточнит требования и поможет организовать поиск.",
+      "Looking for permanent or seasonal staff? Describe the role and VEZDOM will clarify requirements and help organise the search.",
+      "Tražite stalnog ili sezonskog zaposlenog? Opišite radno mjesto, a VEZDOM će razjasniti zahtjeve i pomoći u potrazi."
+    ],
+    "scope": [
+      [
+        "Постоянные и сезонные роли.",
+        "Permanent and seasonal roles.",
+        "Stalna i sezonska radna mjesta."
+      ],
+      [
+        "Уточнение обязанностей, опыта и навыков.",
+        "Clarifying duties, experience and skills.",
+        "Razjašnjavanje obaveza, iskustva i vještina."
+      ],
+      [
+        "Организация знакомства и дальнейшей связи.",
+        "Arranging introductions and follow-up contact.",
+        "Organizacija upoznavanja i daljeg kontakta."
+      ]
+    ],
+    "needs": [
+      [
+        "Должность, задачи и профессиональные навыки.",
+        "Role, duties and professional skills.",
+        "Radno mjesto, obaveze i stručne vještine."
+      ],
+      [
+        "Город, график, языки и формат занятости.",
+        "Town, schedule, languages and employment arrangement.",
+        "Grad, raspored, jezici i način angažovanja."
+      ],
+      [
+        "Условия, сроки и контакт ответственного лица.",
+        "Offered terms, timing and responsible contact.",
+        "Uslovi, rokovi i kontakt odgovorne osobe."
+      ]
+    ],
+    "note": [
+      "Для начала достаточно описания вакансии без документов кандидатов. Работодатель и кандидат согласуют трудоустройство самостоятельно или с профильным специалистом. Подбор не гарантирует найм к определённой дате.",
+      "Start with a vacancy description without candidates’ documents. Employer and candidate arrange employment themselves or with a qualified specialist. Matching does not guarantee hiring by a deadline.",
+      "Počnite opisom radnog mjesta bez dokumenata kandidata. Poslodavac i kandidat uređuju zaposlenje samostalno ili sa stručnjakom. Posredovanje ne garantuje zaposlenje do određenog datuma."
+    ],
+    "faq": [
+      [
+        [
+          "Чем это отличается от разовой услуги?",
+          "How does staffing differ from a one-off service?",
+          "Po čemu se razlikuje od jednokratne usluge?"
+        ],
+        [
+          "Для сотрудника важны регулярные обязанности и условия занятости. Для конкретного результата выберите соответствующую услугу и опишите работу.",
+          "A staff role involves recurring duties and employment terms. For a specific outcome, select the relevant service and describe the job.",
+          "Za zaposlenog su važni redovne obaveze i uslovi angažovanja. Za konkretan rezultat izaberite odgovarajuću uslugu i opišite posao."
+        ]
+      ]
+    ]
+  },
+  {
+    "slug": "other-services",
+    "category": "other",
+    "name": [
+      "Помощь с нестандартной задачей",
+      "Help with a custom task",
+      "Pomoć za poseban zadatak"
+    ],
+    "title": [
+      "Помощь с нестандартной задачей",
+      "Help with a custom task",
+      "Pomoć za poseban zadatak"
+    ],
+    "lead": [
+      "Не нашли категорию или нужно несколько услуг сразу? Опишите результат — менеджер уточнит детали и проверит возможность подбора.",
+      "Cannot find a category or need several services? Describe the outcome and the manager will clarify details and check matching feasibility.",
+      "Nijeste pronašli kategoriju ili vam treba više usluga? Opišite rezultat, a menadžer će razjasniti detalje i provjeriti mogućnost pomoći."
+    ],
+    "scope": [
+      [
+        "Задачи, которые не укладываются в одну категорию.",
+        "Tasks that do not fit one category.",
+        "Zadaci koji ne pripadaju jednoj kategoriji."
+      ],
+      [
+        "Несколько связанных поручений в одном запросе.",
+        "Several related tasks in one request.",
+        "Više povezanih poslova u jednom zahtjevu."
+      ],
+      [
+        "Уточнение объёма и нужного типа исполнителя.",
+        "Clarifying scope and provider type.",
+        "Razjašnjavanje obima i vrste izvođača."
+      ]
+    ],
+    "needs": [
+      [
+        "Что должно получиться.",
+        "The outcome you want.",
+        "Rezultat koji želite."
+      ],
+      [
+        "Где и когда нужна помощь.",
+        "Where and when help is needed.",
+        "Gdje i kada vam treba pomoć."
+      ],
+      [
+        "Ограничения и контакт для уточнений.",
+        "Limitations and a contact for questions.",
+        "Ograničenja i kontakt za dodatna pitanja."
+      ]
+    ],
+    "note": [
+      "Начните с простого описания: что сделать, в каком городе и к какому сроку. Если есть несколько этапов, перечислите их. Сначала проверим возможность подбора, затем обсудим объём и расходы.",
+      "Start simply: what needs doing, in which town and by when. List the stages. We first check matching feasibility, then discuss scope and costs.",
+      "Počnite jednostavno: šta treba uraditi, u kom gradu i do kada. Navedite korake. Prvo provjeravamo mogućnost pomoći, a zatim razgovaramo o obimu i troškovima."
+    ],
+    "faq": [
+      [
+        [
+          "Вы можете найти помощь по любой задаче?",
+          "Can you help with any task?",
+          "Možete li pomoći za svaki zadatak?"
+        ],
+        [
+          "Нет. Это зависит от содержания запроса, города и доступности исполнителей. Менеджер сначала уточнит эти условия.",
+          "No. It depends on the task, town and provider availability. Your manager first clarifies those conditions.",
+          "Ne. To zavisi od zadatka, grada i dostupnosti izvođača. Menadžer prvo razjašnjava te uslove."
+        ]
+      ]
+    ]
+  }
+]

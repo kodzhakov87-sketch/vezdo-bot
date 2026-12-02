@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 import pytest
 from aiohttp.test_utils import TestClient,TestServer
 from app.estate_web import EstateSettings,create_app
+from app.service_pages import PAGE_LANGUAGES,HREFLANGS
 
 @pytest.mark.asyncio
 async def test_service_crawl_boundaries_and_verification(tmp_path):
@@ -27,11 +28,11 @@ async def test_service_crawl_boundaries_and_verification(tmp_path):
         assert css.status==200 and 'X-Robots-Tag' not in css.headers
         sitemap=ET.fromstring(await (await client.get('/sitemap.xml')).text())
         ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','h':'http://www.w3.org/1999/xhtml'}
-        assert len(sitemap)==4
+        assert len(sitemap)==42
         for url in sitemap:
             loc=url.find('s:loc',ns).text
-            suffix='/partners' if loc.endswith('/partners') else ''
-            assert {link.attrib['hreflang']:link.attrib['href'] for link in url.findall('h:link',ns)}=={lang:'https://vezdom.com/'+lang+suffix for lang in ['ru','en']}
+            suffix='/'+'/'.join(loc.split('/')[4:]) if len(loc.split('/'))>4 else ''
+            assert {link.attrib['hreflang']:link.attrib['href'] for link in url.findall('h:link',ns)}=={HREFLANGS[lang]:'https://vezdom.com/'+lang+suffix for lang in PAGE_LANGUAGES}
         assert 'Disallow: /\n' not in await (await client.get('/robots.txt')).text()
 
 @pytest.mark.asyncio

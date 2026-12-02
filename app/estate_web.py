@@ -34,6 +34,7 @@ from app.estate_catalog import (
     save_property,
 )
 from app.estate_images import display_photo
+from app.service_pages import SERVICE_BY_SLUG, PAGE_LANGUAGES, HREFLANGS
 from app.service_site import validate_service_request, render_service_document, notification_messages
 from app.service_photos import ServiceLeadStore, sanitise_photo, read_photo_form, deliver_service_request
 
@@ -213,16 +214,19 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         return web.json_response({"id": lead_id, "demo": settings.estate_demo}, status=201)
 
     async def index(request):
+        service_slug=request.match_info.get("service_slug")
+        if service_slug and (not settings.estate_services_enabled or service_slug not in SERVICE_BY_SLUG):
+            raise web.HTTPNotFound()
         if settings.estate_services_enabled and not request.match_info.get("id") and not request.match_info.get("city") and request.path != "/estate":
             query = ("?" + request.query_string) if request.query_string else ""
             if request.path == "/":
                 raise web.HTTPMovedPermanently("/ru" + query)
             language = request.match_info.get("lang", "ru")
-            if language not in {"ru", "en"}:
+            if language not in PAGE_LANGUAGES:
                 if language in LANGUAGES:
-                    raise web.HTTPMovedPermanently("/en" + ("/partners" if request.match_info.get("partners") else "") + query)
+                    raise web.HTTPMovedPermanently(("/me" if language=="cnr" else "/en") + ("/services/"+service_slug if service_slug else "/partners" if request.match_info.get("partners") else "") + query)
                 raise web.HTTPNotFound()
-            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo, partners=bool(request.match_info.get("partners")), attachments=settings.estate_service_attachments_ready, staging=settings.estate_services_staging, verification=settings.estate_google_site_verification), content_type="text/html")
+            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo, partners=bool(request.match_info.get("partners")), attachments=settings.estate_service_attachments_ready, staging=settings.estate_services_staging, verification=settings.estate_google_site_verification, service_slug=service_slug), content_type="text/html")
         language = request.match_info.get("lang", "de")
         if language not in LANGUAGES:
             raise web.HTTPNotFound()
@@ -307,9 +311,9 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>', content_type="application/xml")
         if settings.estate_services_enabled:
             entries = []
-            for language in ("ru", "en"):
-                for suffix in ("", "/partners"):
-                    alternates = "".join('<xhtml:link rel="alternate" hreflang="' + lang + '" href="' + html.escape(base + "/" + lang + suffix, quote=True) + '"/>' for lang in ("ru", "en"))
+            for language in PAGE_LANGUAGES:
+                for suffix in ("", "/partners", *("/services/"+slug for slug in SERVICE_BY_SLUG)):
+                    alternates = "".join('<xhtml:link rel="alternate" hreflang="' + HREFLANGS[lang] + '" href="' + html.escape(base + "/" + lang + suffix, quote=True) + '"/>' for lang in PAGE_LANGUAGES)
                     entries.append("<url><loc>" + html.escape(base + "/" + language + suffix) + "</loc>" + alternates + "</url>")
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(entries) + '</urlset>', content_type="application/xml")
         items = read_catalog(settings)
@@ -480,6 +484,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
     app.router.add_get("/{lang}/property/{id}", index)
     app.router.add_get("/{lang}/city/{city}", index)
     app.router.add_get("/{lang}/{partners:partners}", index)
+    app.router.add_get("/{lang}/services/{service_slug}", index)
+    app.router.add_get("/{lang}/services/{service_slug}/", canonical_slash)
     app.router.add_get("/{lang}/", canonical_slash)
     app.router.add_get("/{lang}/{partners:partners}/", canonical_slash)
     app.router.add_get("/{lang}", index)
