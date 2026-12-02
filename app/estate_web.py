@@ -15,7 +15,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from aiohttp import ClientSession, ClientTimeout, web
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.estate import (
@@ -37,6 +37,9 @@ from app.estate_images import display_photo
 from app.service_site import validate_service_request, render_service_document, notification_messages
 from app.service_photos import ServiceLeadStore, sanitise_photo, read_photo_form, deliver_service_request
 
+SERVICES_SEO = web.AppKey("services_seo", bool)
+PREVIEW_SEO = web.AppKey("preview_seo", bool)
+
 log = logging.getLogger(__name__)
 WEB_DIR = Path(__file__).parent / "web"
 
@@ -47,6 +50,7 @@ class EstateSettings(BaseSettings):
     admin_ids: str = ""
     admin_chat_id: int | None = None
     estate_public_url: str = ""
+    estate_google_site_verification: str = Field(default="", pattern=r"^[A-Za-z0-9_-]{0,128}$")
     estate_database_path: Path = Path("data/estate.db")
     estate_catalog_path: Path = Path("data/properties.json")
     estate_demo: bool = False
@@ -113,6 +117,10 @@ async def security_headers(request, handler):
         "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; font-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     })
+    legacy = request.path == "/estate" or bool(re.fullmatch(r"/[^/]+/(?:property|city)/[^/]+", request.path))
+    raw_html = request.path.startswith("/static/") and request.path.lower().endswith((".html", ".htm"))
+    if request.app.get(PREVIEW_SEO, False) or raw_html or (request.app.get(SERVICES_SEO, False) and legacy):
+        response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
 
 
@@ -125,6 +133,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             raise ValueError("ESTATE_PUBLIC_URL must use HTTPS")
     store = ServiceLeadStore(settings.estate_database_path)
     app = web.Application(middlewares=[security_headers], client_max_size=MAX_PHOTO_BYTES + 32 * 1024)
+    app[SERVICES_SEO] = settings.estate_services_enabled
+    app[PREVIEW_SEO] = settings.estate_demo or settings.estate_services_staging
     catalog_lock = asyncio.Lock()
     limiter: dict[str, deque] = defaultdict(deque)
 
@@ -204,10 +214,15 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
 
     async def index(request):
         if settings.estate_services_enabled and not request.match_info.get("id") and not request.match_info.get("city") and request.path != "/estate":
+            query = ("?" + request.query_string) if request.query_string else ""
+            if request.path == "/":
+                raise web.HTTPMovedPermanently("/ru" + query)
             language = request.match_info.get("lang", "ru")
             if language not in {"ru", "en"}:
-                raise web.HTTPFound("/en")
-            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo, partners=bool(request.match_info.get("partners")), attachments=settings.estate_service_attachments_ready, staging=settings.estate_services_staging), content_type="text/html")
+                if language in LANGUAGES:
+                    raise web.HTTPMovedPermanently("/en" + ("/partners" if request.match_info.get("partners") else "") + query)
+                raise web.HTTPNotFound()
+            return web.Response(text=render_service_document(WEB_DIR, language, settings.estate_public_url.rstrip("/"), settings.estate_demo, partners=bool(request.match_info.get("partners")), attachments=settings.estate_service_attachments_ready, staging=settings.estate_services_staging, verification=settings.estate_google_site_verification), content_type="text/html")
         language = request.match_info.get("lang", "de")
         if language not in LANGUAGES:
             raise web.HTTPNotFound()
@@ -291,7 +306,12 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if not base:
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>', content_type="application/xml")
         if settings.estate_services_enabled:
-            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+html.escape(base+"/"+lang+suffix)+'</loc></url>' for lang in ("ru","en") for suffix in ("", "/partners"))+'</urlset>', content_type="application/xml")
+            entries = []
+            for language in ("ru", "en"):
+                for suffix in ("", "/partners"):
+                    alternates = "".join('<xhtml:link rel="alternate" hreflang="' + lang + '" href="' + html.escape(base + "/" + lang + suffix, quote=True) + '"/>' for lang in ("ru", "en"))
+                    entries.append("<url><loc>" + html.escape(base + "/" + language + suffix) + "</loc>" + alternates + "</url>")
+            return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(entries) + '</urlset>', content_type="application/xml")
         items = read_catalog(settings)
         paths = ["/" + lang + suffix for lang in sorted(LANGUAGES) for suffix in ["", *["/property/" + p["id"] for p in items], *["/city/" + city for city in sorted({p["city"] for p in items})]]]
         return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join('<url><loc>' + html.escape(base + path) + '</loc></url>' for path in paths) + '</urlset>', content_type="application/xml")

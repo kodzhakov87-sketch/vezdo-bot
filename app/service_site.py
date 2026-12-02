@@ -74,7 +74,7 @@ def notification_messages(identifier: str, value: dict) -> list[str]:
     return chunks
 
 
-def render_service_document(web_dir: Path, language: str, base: str, demo: bool, *, partners=False, attachments=False, staging=False) -> str:
+def render_service_document(web_dir: Path, language: str, base: str, demo: bool, *, partners=False, attachments=False, staging=False, verification="") -> str:
     language=language if language in {'ru','en'} else 'en'
     path=web_dir/'redesign'/language
     if partners:path=path/'partners'
@@ -82,6 +82,8 @@ def render_service_document(web_dir: Path, language: str, base: str, demo: bool,
     # The four archive pages retain their own canonical, alternate and structured data.
     document=document.replace('<html lang="'+language+'">','<html lang="'+language+'" translate="no">')
     document=document.replace('<body ', '<body data-demo="'+str(demo).lower()+'" data-staging="'+str(staging).lower()+'" data-attachments="'+('ready' if attachments else 'disabled')+'" ',1)
+    if verification:
+        document=document.replace('</head>', '<meta name="google-site-verification" content="'+html.escape(verification, quote=True)+'">\n</head>',1)
     if demo or staging:
         note=('ТЕСТОВАЯ СРЕДА. Заявки помечены ТЕСТ и отправляются менеджеру.' if staging else 'Локальный предпросмотр. Заявки не отправляются менеджеру.') if language=='ru' else ('STAGING. Requests are labelled TEST and delivered to the manager.' if staging else 'Local preview. Requests are not sent to the manager.')
         document=document.replace('<main ', '<div class="environment-note">'+note+'</div><main ',1)
