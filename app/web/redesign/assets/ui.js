@@ -63,6 +63,7 @@ for (const [selector, id] of [['[data-manager]','manager-dialog'],['[data-privac
   dialog.querySelector('.dialog-close').onclick = () => dialog.close();
 }
 let busy = false, lastPayload = '', requestKey = '';
+let receivedId='';
 function feedback(kind, msg) { statusBox.className = 'form-status '+kind; statusBox.textContent = msg; }
 form.addEventListener('invalid', e => e.target.setAttribute('aria-invalid','true'), true);
 form.addEventListener('input', e => {
@@ -102,6 +103,7 @@ form.addEventListener('submit', async e => {
     const result=await response.json();
     if(typeof result.id!=='string'||!result.id) throw new Error();
     feedback('success',result.demo?tr('Тестовая заявка сохранена на этом компьютере. Менеджеру она не отправлена.','Test request saved on this computer. It was not sent to a manager.'):tr('Заявка принята. Менеджер VEZDOM свяжется с вами по указанному контакту.','Request received. A VEZDOM manager will contact you using the details provided.'));
+    receivedId=result.id;showReceipt();
     if(!result.demo) window.vezdomAnalytics?.event('lead_sent',{kind:body.role==='partner'?'partner':body.category});
     form.reset();form.querySelector('details').open=false;photo.setCustomValidity('');lastPayload='';requestKey='';
   } catch(err) {
@@ -140,7 +142,12 @@ submit.before(completion);submit.setAttribute('aria-describedby',completion.id);
 function syncSubmit() {const valid=checkFields();submit.disabled=busy||!valid;completion.classList.toggle('is-clear',valid);const invalid=[field.contact,field.message].find(el=>el.value.trim()&&!el.validity.valid);completion.textContent=invalid?invalid.validationMessage:tr('Для отправки заполните обязательные поля и подтвердите согласие.','Complete the required fields and confirm your consent to send.');}
 form.addEventListener('input',syncSubmit);form.addEventListener('change',syncSubmit);
 form.addEventListener('reset',()=>queueMicrotask(syncSubmit));syncSubmit();
-return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;original=submit.textContent;hint();syncSubmit();consentScreen();}};
+const selection=document.createElement('p');selection.className='quiet form-selection';submit.before(selection);
+function selected(){selection.textContent=tr('Вы выбрали: ','You selected: ')+field.category.options[field.category.selectedIndex].textContent;}
+field.category.addEventListener('change',selected);form.addEventListener('reset',()=>queueMicrotask(selected));selected();
+const receipt=document.createElement('div');receipt.className='request-receipt';receipt.hidden=true;statusBox.after(receipt);
+function showReceipt(){receipt.replaceChildren();receipt.hidden=!receivedId;if(!receivedId)return;const number=document.createElement('p');number.textContent=tr('Номер заявки: ','Request number: ')+receivedId;const link=document.createElement('a');link.className='btn';link.href='/'+lang+'/requests#request-'+encodeURIComponent(receivedId);link.textContent=tr('Следить за заявкой','Track your request');receipt.append(number,link);}
+return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected();},translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;original=submit.textContent;hint();syncSubmit();selected();showReceipt();consentScreen();}};
 }
 // Progressive navigation: every address still renders independently on the server.
 (() => {
@@ -153,14 +160,14 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
   function saveDraft() {
     const form=document.querySelector('#request-form'),values={};
     for(const el of form.elements) if(el.name && el.type!=='file') values[el.name]=el.type==='checkbox'?el.checked:el.value;
-    drafts.set(form.elements.role.value,{values,file:form.querySelector('[type=file]').files[0],open:form.querySelector('details').open});
+    drafts.set(form.elements.role.value,{values,path:location.pathname.replace(/^\/(ru|en|me)/,''),file:form.querySelector('[type=file]').files[0],open:form.querySelector('details').open});
   }
   function restoreDraft() {
     const form=document.querySelector('#request-form'),draft=drafts.get(form.elements.role.value);
     if(!draft)return;
     for(const [name,value] of Object.entries(draft.values)) {
       const el=form.elements.namedItem(name);if(!el)continue;
-      if(name==='category'&&document.body.dataset.serviceCategory)continue;
+      if(name==='category'&&(document.body.dataset.serviceCategory||draft.path!==location.pathname.replace(/^\/(ru|en|me)/,'')))continue;
       if(el.type==='checkbox')el.checked=value;else el.value=value;
     }
     if(draft.file){const transfer=new DataTransfer();transfer.items.add(draft.file);form.querySelector('[type=file]').files=transfer.files;}
@@ -176,7 +183,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh:syncSubmit,translate(next
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261202-search-copy').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261202-portal').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {

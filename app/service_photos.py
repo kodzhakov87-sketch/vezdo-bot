@@ -12,6 +12,7 @@ from aiohttp import FormData
 from PIL import Image, ImageOps, UnidentifiedImageError
 from app.estate import LeadStore
 from app.service_site import notification_messages
+from app.client_portal import PortalStore
 
 MAX_PHOTO_BYTES=5*1024*1024
 PHOTO_RETENTION=30*86400
@@ -55,17 +56,18 @@ class ServiceLeadStore(LeadStore):
                 confirmed_at INTEGER NOT NULL, PRIMARY KEY(lead_id,chat_id,part));''')
         # The database (including photo BLOBs) lives outside the HTTP/static tree.
         path.chmod(0o600)
+        self.portal = PortalStore(self)
 
     def connect(self):
         db=super().connect();db.execute('PRAGMA foreign_keys=ON');return db
 
-    def save(self,payload,key,chats):
-        return self._save_request(payload,key,chats,None)
+    def save(self,payload,key,chats,owner=None):
+        return self._save_request(payload,key,chats,None,owner)
 
-    def save_photo_request(self,payload,key,chats,photo):
-        return self._save_request(payload,key,chats,photo)
+    def save_photo_request(self,payload,key,chats,photo,owner=None):
+        return self._save_request(payload,key,chats,photo,owner)
 
-    def _save_request(self,payload,key,chats,photo):
+    def _save_request(self,payload,key,chats,photo,owner=None):
         try:uuid.UUID(key)
         except (ValueError,TypeError,AttributeError) as exc:raise ValueError('Invalid request identifier') from exc
         if photo is not None:
@@ -80,6 +82,8 @@ class ServiceLeadStore(LeadStore):
                 return prior['id']
             identifier=uuid.uuid4().hex[:12].upper();now=int(time.time())
             db.execute('INSERT INTO estate_leads(id,request_key,payload_hash,created_at,payload) VALUES(?,?,?,?,?)',(identifier,key,digest,now,encoded))
+            if payload.get('platform') == 'services':
+                self.portal.own(db,identifier,owner)
             if photo is not None:
                 db.execute('INSERT INTO service_attachments VALUES(?,?,?,?,?)',(identifier,'image/jpeg',payload['attachment']['sha256'],photo,now))
             db.executemany('INSERT INTO estate_deliveries(lead_id,chat_id) VALUES(?,?)',[(identifier,chat) for chat in chats])

@@ -60,6 +60,7 @@ def notification_messages(identifier: str, value: dict) -> list[str]:
     for key,text in value['answers'].items():
         if text:lines.append('<b>'+labels[key]+':</b> '+html.escape(text))
     lines.append('Согласие на связь: да. Передачу контактов исполнителю согласовать с клиентом.')
+    lines.append('<a href="https://vezdom.com/ru/manager#request-'+html.escape(identifier,quote=True)+'">Открыть заявки VEZDOM</a>')
     # Split by escaped text length so a long description is delivered in full.
     chunks=[];current=''
     for line in lines:

@@ -84,3 +84,6 @@ a:active,button:not(:disabled):active,summary:active{filter:brightness(.92)}.til
 @media(min-width:600px){.service-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:760px){.service-hero{grid-template-columns:1.1fr .9fr;gap:40px}.service-hero .lead{min-block-size:7.75em}.service-summary li,.service-list li{min-block-size:4.65em}.service-scope aside p{min-block-size:12.4em}.service-nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){.service-hero .actions{grid-template-columns:1fr 1fr}.service-hero .lead{min-block-size:6.2em}}
+
+/* Private request cabinet entry points. */
+.request-receipt{margin:1rem 0;padding:1rem;border:1px solid var(--rule);background:var(--wash);border-radius:12px}.request-receipt p{margin-bottom:.75rem}.form-selection{min-height:3.1em;margin:.5rem 0}.dock .btn{min-width:0;font-size:.85rem}.bar nav .account-link{display:none}.dock-account{min-height:44px}@media(min-width:1200px){.bar nav .account-link{display:inline-flex}}

@@ -37,6 +37,7 @@ from app.estate_images import display_photo
 from app.service_pages import SERVICE_BY_SLUG, PAGE_LANGUAGES, HREFLANGS
 from app.service_site import validate_service_request, render_service_document, notification_messages
 from app.service_photos import ServiceLeadStore, sanitise_photo, read_photo_form, deliver_service_request
+from app.client_portal import COOKIE, LOCAL_COOKIE, SESSION_SECONDS, register_portal
 
 SERVICES_SEO = web.AppKey("services_seo", bool)
 PREVIEW_SEO = web.AppKey("preview_seo", bool)
@@ -120,6 +121,10 @@ async def security_headers(request, handler):
     })
     legacy = request.path == "/estate" or bool(re.fullmatch(r"/[^/]+/(?:property|city)/[^/]+", request.path))
     raw_html = request.path.startswith("/static/") and request.path.lower().endswith((".html", ".htm"))
+    private = request.path.startswith('/api/portal/') or request.path.startswith('/api/admin/requests') or bool(re.fullmatch(r'/(ru|en|me)/(requests|manager)',request.path))
+    if private:
+        response.headers.update({'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex, nofollow, noarchive'})
+        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://oauth.telegram.org").replace('frame-src https://www.google.com', 'frame-src https://oauth.telegram.org https://www.google.com')
     if request.app.get(PREVIEW_SEO, False) or raw_html or (request.app.get(SERVICES_SEO, False) and legacy):
         response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
@@ -133,6 +138,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if urlparse(settings.estate_public_url).scheme != "https":
             raise ValueError("ESTATE_PUBLIC_URL must use HTTPS")
     store = ServiceLeadStore(settings.estate_database_path)
+    portal = store.portal
+    portal_cookie = LOCAL_COOKIE if settings.estate_demo else COOKIE
     app = web.Application(middlewares=[security_headers], client_max_size=MAX_PHOTO_BYTES + 32 * 1024)
     app[SERVICES_SEO] = settings.estate_services_enabled
     app[PREVIEW_SEO] = settings.estate_demo or settings.estate_services_staging
@@ -201,17 +208,25 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
             if settings.estate_services_staging:
                 data["test"] = True
             recipients = [] if settings.estate_demo else settings.recipients()
+            portal_token = request.cookies.get(portal_cookie,'')
+            owner = portal.session(portal_token)
+            if data.get('platform') == 'services' and not owner:
+                portal_token = portal.create_session()
+                owner = portal.session(portal_token)
             if with_photo:
                 photo_bytes = await asyncio.to_thread(sanitise_photo, raw_photo, photo_mime)
-                lead_id = await asyncio.to_thread(store.save_photo_request, data, payload.get("request_key"), recipients, photo_bytes)
+                lead_id = await asyncio.to_thread(store.save_photo_request, data, payload.get("request_key"), recipients, photo_bytes, owner)
             else:
-                lead_id = await asyncio.to_thread(store.save, data, payload.get("request_key"), recipients)
+                lead_id = await asyncio.to_thread(store.save, data, payload.get("request_key"), recipients, owner)
         except (ValueError, KeyError, TypeError):
             return web.json_response({"error": "invalid_request"}, status=400)
         except (OSError, sqlite3.Error):
             log.error("Unable to save real-estate request")
             return web.json_response({"error": "temporarily_unavailable"}, status=503)
-        return web.json_response({"id": lead_id, "demo": settings.estate_demo}, status=201)
+        response = web.json_response({"id": lead_id, "demo": settings.estate_demo}, status=201)
+        if data.get('platform') == 'services':
+            response.set_cookie(portal_cookie,portal_token,max_age=SESSION_SECONDS,httponly=True,secure=not settings.estate_demo,samesite='Lax',path='/')
+        return response
 
     async def index(request):
         service_slug=request.match_info.get("service_slug")
@@ -333,6 +348,10 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         expected = f"{public.scheme}://{public.netloc}" if public.netloc else f"{request.scheme}://{request.host}"
         if origin and origin != expected:
             raise web.HTTPForbidden()
+        session = portal.session(request.cookies.get(portal_cookie,''))
+        admins = {int(x.strip()) for x in settings.admin_ids.split(',') if x.strip()}
+        if session and session['telegram_id'] in admins:
+            return
         if settings.estate_demo:
             # Demo editing is local only; it never authorizes a public preview visitor.
             host = urlparse("//" + request.host).hostname
@@ -464,6 +483,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         raise web.HTTPPermanentRedirect(target)
 
     app.cleanup_ctx.append(lifecycle)
+    register_portal(app,store,settings,require_admin,portal)
     app.router.add_get("/api/catalog", catalog)
     app.router.add_get("/api/site", config_get)
     app.router.add_put("/api/admin/site", config_put)
