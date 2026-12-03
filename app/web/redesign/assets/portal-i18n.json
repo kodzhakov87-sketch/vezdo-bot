@@ -70,7 +70,20 @@
       "other": "Другая задача"
     },
     "logout_warning": "Заявки без привязки к Telegram после выхода станут недоступны в этом браузере. Чтобы сохранить доступ, сначала войдите через Telegram. Всё равно выйти?",
-    "manager_intro": "Последние 100 обращений. Обновляйте статус и публикуйте сообщения клиентам. Доступ разрешён только менеджерам VEZDOM."
+    "manager_intro": "Последние 100 обращений. Обновляйте статус и публикуйте сообщения клиентам. Доступ разрешён только менеджерам VEZDOM.",
+    "home": "На главную",
+    "browser_requests": "Заявки в этом браузере",
+    "signin_help": "Войдите через Telegram, чтобы видеть обращения своего аккаунта на любом устройстве. Новую заявку можно отправить и без входа.",
+    "clear_browser": "Убрать доступ из этого браузера",
+    "empty_browser": "В этом браузере пока нет заявок. Войдите в свой аккаунт или опишите новую задачу.",
+    "no_matches": "Нет заявок с выбранным статусом.",
+    "auth_cancelled": "Вход отменён. Можно попробовать снова.",
+    "auth_timeout": "Вход пока не подтверждён. Повторите вход, когда будете готовы.",
+    "name": "Имя",
+    "timing": "Когда нужно",
+    "budget": "Бюджет",
+    "details": "Уточнения",
+    "payment": "Оплата"
   },
   "en": {
     "my": "My requests",
@@ -143,7 +156,20 @@
       "other": "Something else"
     },
     "logout_warning": "Requests not linked to Telegram will no longer be accessible in this browser after sign-out. Sign in with Telegram first to keep access. Sign out anyway?",
-    "manager_intro": "The latest 100 requests. Update statuses and publish messages to customers. Access is restricted to VEZDOM managers."
+    "manager_intro": "The latest 100 requests. Update statuses and publish messages to customers. Access is restricted to VEZDOM managers.",
+    "home": "Home",
+    "browser_requests": "Requests in this browser",
+    "signin_help": "Sign in with Telegram to see your account’s requests on any device. You can also submit a new request without signing in.",
+    "clear_browser": "Clear access in this browser",
+    "empty_browser": "No requests in this browser yet. Sign in to your account or describe a new task.",
+    "no_matches": "No requests match this status.",
+    "auth_cancelled": "Sign-in cancelled. You can try again.",
+    "auth_timeout": "Sign-in has not been confirmed. Try again when you are ready.",
+    "name": "Name",
+    "timing": "Preferred timing",
+    "budget": "Budget",
+    "details": "Details",
+    "payment": "Payment"
   },
   "me": {
     "my": "Moji zahtjevi",
@@ -216,6 +242,19 @@
       "other": "Drugi zadatak"
     },
     "logout_warning": "Zahtjevi koji nijesu povezani sa Telegramom neće biti dostupni u ovom pregledaču nakon odjave. Prvo se prijavite putem Telegrama da sačuvate pristup. Ipak se odjaviti?",
-    "manager_intro": "Posljednjih 100 zahtjeva. Ažurirajte statuse i objavljujte poruke klijentima. Pristup je dozvoljen samo menadžerima VEZDOM-a."
+    "manager_intro": "Posljednjih 100 zahtjeva. Ažurirajte statuse i objavljujte poruke klijentima. Pristup je dozvoljen samo menadžerima VEZDOM-a.",
+    "home": "Početna",
+    "browser_requests": "Zahtjevi u ovom pregledaču",
+    "signin_help": "Prijavite se putem Telegrama da vidite zahtjeve svog naloga na bilo kom uređaju. Novi zahtjev možete poslati i bez prijave.",
+    "clear_browser": "Uklonite pristup iz ovog pregledača",
+    "empty_browser": "U ovom pregledaču još nema zahtjeva. Prijavite se na nalog ili opišite novi zadatak.",
+    "no_matches": "Nema zahtjeva sa izabranim statusom.",
+    "auth_cancelled": "Prijava je otkazana. Možete pokušati ponovo.",
+    "auth_timeout": "Prijava još nije potvrđena. Pokušajte ponovo kada budete spremni.",
+    "name": "Ime",
+    "timing": "Željeni termin",
+    "budget": "Budžet",
+    "details": "Dodatne informacije",
+    "payment": "Plaćanje"
   }
 }

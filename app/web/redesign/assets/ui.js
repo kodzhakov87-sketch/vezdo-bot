@@ -7,6 +7,8 @@ const statusBox = document.querySelector('#form-status');
 const submit = form.querySelector('[type=submit]');
 let original = submit.textContent;
 let lang = document.body.dataset.language || document.documentElement.lang;
+const header = window.VezdomHeader?.mount(lang);
+cleanups.push(()=>header?.dispose());
 const tr = (ru, en) => lang === 'ru' ? ru : lang === 'me' ? (window.vezdomLocale?.[en] || en) : en;
 const live = location.origin === 'https://vezdom.com';
 const local = ['localhost', '127.0.0.1'].includes(location.hostname) && (document.body.dataset.demo === 'true' || document.body.dataset.staging === 'true');
@@ -147,7 +149,7 @@ function selected(){selection.textContent=tr('Вы выбрали: ','You select
 field.category.addEventListener('change',selected);form.addEventListener('reset',()=>queueMicrotask(selected));selected();
 const receipt=document.createElement('div');receipt.className='request-receipt';receipt.hidden=true;statusBox.after(receipt);
 function showReceipt(){receipt.replaceChildren();receipt.hidden=!receivedId;if(!receivedId)return;const number=document.createElement('p');number.textContent=tr('Номер заявки: ','Request number: ')+receivedId;const link=document.createElement('a');link.className='btn';link.href='/'+lang+'/requests#request-'+encodeURIComponent(receivedId);link.textContent=tr('Следить за заявкой','Track your request');receipt.append(number,link);}
-return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected();},translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;original=submit.textContent;hint();syncSubmit();selected();showReceipt();consentScreen();}};
+return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected();},translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;header?.setLanguage(next);original=submit.textContent;hint();syncSubmit();selected();showReceipt();consentScreen();}};
 }
 // Progressive navigation: every address still renders independently on the server.
 (() => {
@@ -183,7 +185,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected()
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261202-portal').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261203-ux').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {
