@@ -152,3 +152,20 @@ footer .brand{flex-basis:auto;width:max-content;justify-content:center;margin-le
 .footer-meta{margin-top:28px;padding-top:20px;border-top:1px solid #ffffff26;line-height:1.6;max-width:1200px}
 @media(min-width:760px){.foot{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr)}}
 @media(max-width:759px){.foot{grid-template-columns:1fr;gap:20px}.foot .contacts{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.foot .contacts a:last-child{grid-column:1/-1}.footer-meta{margin-top:24px;font-size:.85rem}}
+
+/* Outfit is the reference's open font; Manrope provides complete Cyrillic coverage. */
+@font-face{font-family:Outfit;src:url('/assets/outfit-variable.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+:root{font-family:Outfit,Manrope,Arial,sans-serif}
+.hero h1{font-weight:500}.hero-line:last-child{font-weight:350}
+.reveal-item{transition:opacity 650ms cubic-bezier(.2,.65,.25,1),transform 750ms cubic-bezier(.2,.65,.25,1);transition-delay:var(--reveal-delay,0ms)}
+.reveal-pending{opacity:0;transform:translateY(24px)}
+.hero figure img{transform:translate3d(var(--image-x,0px),var(--image-y,0px),0) scale(1.035);transition:transform 650ms cubic-bezier(.2,.65,.25,1)}
+@media(hover:hover) and (pointer:fine){.hero figure.image-engaged img{transform:translate3d(var(--image-x,0px),var(--image-y,0px),0) scale(1.075)}}
+.footer-contact-block{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:24px 32px;text-align:center;padding-block:10px}
+.socials{display:flex;align-items:center;gap:12px}.social-icon{width:48px;height:48px;border:1px solid #ffffff55;border-radius:50%;display:grid;place-items:center;text-decoration:none}.social-icon svg{width:23px;height:23px}.footer-phone{font-size:1.35rem;letter-spacing:.015em;display:inline-flex;align-items:center;min-height:48px;text-decoration:none}.footer-contact-block address{font-style:normal;font-size:1rem;line-height:1.6;color:#e0e9e2}
+.privacy-tools{margin-top:18px;border-top:1px solid var(--rule)}.privacy-tools summary{min-height:48px;font-size:.9rem}.privacy-tools .actions{padding-block:8px}.privacy-tools button{padding:8px 12px;border:1px solid var(--rule);border-radius:8px;font-size:.9rem}
+.back-top{position:fixed;right:22px;bottom:24px;z-index:7;display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--rule);border-radius:50%;background:var(--paper);box-shadow:0 4px 18px #102e2814;color:var(--primary)}.back-top svg{width:23px;height:23px}
+@media(max-width:759px){.footer-contact-block{flex-direction:column;gap:18px}.back-top{bottom:92px;right:16px;width:44px;height:44px}.footer-contact-block address{max-width:28ch}.footer-phone{font-size:1.3rem}}
+@media(prefers-reduced-motion:reduce){.reveal-pending{opacity:1;transform:none}.reveal-item,.hero figure img{transition:none!important}.hero figure img,.hero figure.image-engaged img{transform:none}}
+
+.reveal-pending:focus-within{opacity:1;transform:none}

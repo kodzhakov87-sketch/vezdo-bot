@@ -1,5 +1,6 @@
 function mountVezdomPage() {
 const cleanups = [];
+const motion=window.VezdomMotion?.mount();cleanups.push(()=>motion?.dispose());
 'use strict';
 const form = document.querySelector('#request-form');
 const field = form.elements;
@@ -176,7 +177,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){hint();syncSubmit();sel
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-workflow').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-motion').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {
