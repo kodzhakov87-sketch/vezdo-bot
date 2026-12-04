@@ -83,7 +83,10 @@
     "timing": "Когда нужно",
     "budget": "Бюджет",
     "details": "Уточнения",
-    "payment": "Оплата"
+    "payment": "Оплата",
+    "refresh_loading": "Обновляем статусы…",
+    "refresh_ok": "Статусы обновлены",
+    "refresh_error": "Не обновлено — повторить"
   },
   "en": {
     "my": "My requests",
@@ -169,7 +172,10 @@
     "timing": "Preferred timing",
     "budget": "Budget",
     "details": "Details",
-    "payment": "Payment"
+    "payment": "Payment",
+    "refresh_loading": "Refreshing statuses…",
+    "refresh_ok": "Statuses up to date",
+    "refresh_error": "Not refreshed — retry"
   },
   "me": {
     "my": "Moji zahtjevi",
@@ -255,6 +261,9 @@
     "timing": "Željeni termin",
     "budget": "Budžet",
     "details": "Dodatne informacije",
-    "payment": "Plaćanje"
+    "payment": "Plaćanje",
+    "refresh_loading": "Osvježavanje statusa…",
+    "refresh_ok": "Statusi su ažurirani",
+    "refresh_error": "Nije ažurirano — pokušajte ponovo"
   }
 }

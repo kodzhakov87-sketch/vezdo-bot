@@ -32,14 +32,10 @@ document.querySelectorAll('[data-category]').forEach(link => link.addEventListen
 const dock = document.querySelector('.dock');
 const banner = document.querySelector('.cookies');
 let nearForm = false;
-const syncDock = () => { const keyboard=window.visualViewport && innerHeight-window.visualViewport.height>150; dock.hidden = nearForm || !banner.hidden || form.contains(document.activeElement) || keyboard; };
-window.visualViewport?.addEventListener('resize',syncDock);
-cleanups.push(() => window.visualViewport?.removeEventListener('resize',syncDock));
+const syncDock = () => { dock.hidden = nearForm || !banner.hidden; };
 if ('IntersectionObserver' in window) {const observer=new IntersectionObserver(([entry]) => {
   nearForm = entry.isIntersecting; syncDock();
 });observer.observe(form);cleanups.push(()=>observer.disconnect());}
-form.addEventListener('focusin',syncDock);
-form.addEventListener('focusout',() => setTimeout(syncDock));
 let choice;
 try {
   const saved = JSON.parse(localStorage.getItem('vezdom.cookies') || 'null');
@@ -185,7 +181,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected()
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261203-ux').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-polish').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {

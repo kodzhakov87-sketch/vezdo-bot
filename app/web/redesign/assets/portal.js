@@ -4,6 +4,8 @@
   const manager=document.body.dataset.mode==='manager',section=manager?'manager':'requests';
   const $=id=>document.getElementById('portal-'+id),states=['received','clarifying','searching','proposal','working','completed','waiting','cancelled'];
   let dictionary,text,categories,account,nonce,records=[],busy=false,generation=0,firstLoad=true,feedbackKey='',authReady=false,authPending=false,authAttempt=0,authTimer;
+  let refreshState='idle';
+  function refreshControl(state=refreshState){refreshState=state;const button=$('refresh');button.dataset.state=state;button.disabled=state==='loading';button.setAttribute('aria-busy',String(state==='loading'));button.textContent=text?.[state==='idle'?'refresh':'refresh_'+state]||text?.refresh||'';}
   const drafts=new Map(),scripts=new Map(),header=window.VezdomHeader?.mount(lang)||{setLanguage(){}};
   const node=(tag,content,cls)=>{const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el;};
   function word(tag,key,cls,suffix=''){const el=node(tag,(text[key]||key)+suffix,cls);el.dataset.portalText=key;if(suffix)el.dataset.suffix=suffix;return el;}
@@ -51,13 +53,13 @@
     for(const el of $('requests').querySelectorAll('details'))el.open=open.has(el.closest('.request-card').id+':'+el.dataset.detail);showAccount();
     if(firstLoad&&items.length){firstLoad=false;const target=document.getElementById(location.hash.slice(1));if(target?.classList.contains('request-card'))target.scrollIntoView({block:'start'});}
   }
-  async function load(quiet=false){
-    if(busy)return;busy=true;let expired=false;const own=++generation;$('requests').setAttribute('aria-busy','true');
+  async function load(quiet=false,manual=false){
+    if(busy)return;busy=true;let expired=false,success=false;const started=Date.now(),own=++generation;refreshControl('loading');$('requests').setAttribute('aria-busy','true');
     try{const current=await api('/api/portal/session');if(own!==generation)return;if(account?.authenticated&&!current.authenticated){drafts.clear();records=[];authReady=false;expired=true;}account=current;
       if(manager&&!canManage()){records=[];renderRecords();if(!quiet)say('');return;}
-      const data=await api(manager?'/api/admin/requests':'/api/portal/requests');if(own!==generation)return;records=data.requests;renderRecords();if(!quiet)say(account.demo?'demo':'');
+      const data=await api(manager?'/api/admin/requests':'/api/portal/requests');if(own!==generation)return;records=data.requests;success=true;renderRecords();if(!quiet)say(account.demo?'demo':'');
     }catch(error){if(own===generation){if(error.status===401||error.status===403){records=[];drafts.clear();renderRecords();}say(error.status===401||error.status===403?'restricted':'error');}}
-    finally{busy=false;$('requests').setAttribute('aria-busy','false');if(expired)prepareLogin();}
+    finally{if(manual)await new Promise(resolve=>setTimeout(resolve,Math.max(0,220-(Date.now()-started))));busy=false;$('requests').setAttribute('aria-busy','false');if(own===generation)refreshControl(success?'ok':'error');if(expired)prepareLogin();}
   }
   function applyLanguage(next){
     const x=scrollX,y=scrollY;lang=next;text=dictionary[lang];categories=text.categories||{};
@@ -72,7 +74,7 @@
     for(const el of document.querySelectorAll('[data-timestamp]'))el.textContent=date(Number(el.dataset.timestamp));
     for(const el of document.querySelectorAll('[data-category-label]'))el.textContent=categories[el.dataset.categoryLabel]||el.dataset.categoryLabel;
     for(const image of $('requests').querySelectorAll('img'))image.alt=text.photo;
-    header.setLanguage(lang);showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
+    header.setLanguage(lang);refreshControl();showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
   }
   function navigateLanguage(next,push=true,restored){
     if(!dictionary[next])return;
@@ -100,10 +102,10 @@
   }
   async function start(){
     try{
-      const response=await fetch('/assets/portal-i18n.json?v=20261203-ux');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
+      const response=await fetch('/assets/portal-i18n.json?v=20261204-polish');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
       const all=word('option','all');all.value='';$('filter').append(all);for(const status of states){const o=word('option',status);o.value=status;$('filter').append(o);}
       account=await api('/api/portal/session');applyLanguage(lang);await load();
-      $('refresh').onclick=()=>load();$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
+      $('refresh').onclick=()=>load(false,true);$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
       $('login').onclick=()=>{
         if(!authReady||authPending)return;const id=++authAttempt,attemptNonce=nonce;authPending=true;showAccount();say('auth_ready');clearTimeout(authTimer);
         authTimer=setTimeout(()=>{if(id===authAttempt){++authAttempt;authPending=false;say('auth_timeout');showAccount();}},120000);

@@ -45,7 +45,7 @@ dialog,.cookies{background:white;color:var(--ink);border:1px solid var(--rule);b
 a,button,summary,input,select,textarea{transition:background-color var(--interaction),color var(--interaction),border-color var(--interaction),box-shadow var(--interaction),transform var(--interaction)}
 
 .brand{flex:0 0 157px;white-space:nowrap;border-radius:8px}
-.langs{flex:0 0 88px;gap:0}.langs a{width:44px;border-radius:7px}.langs [aria-current]{background:var(--wash);text-decoration:none;font-weight:800}
+.langs{flex:0 0 144px;gap:6px}.langs a{width:44px;border-radius:7px}.langs [aria-current]{background:var(--wash);text-decoration:none;font-weight:800}
 .bar .top{min-width:198px;min-height:var(--control-height);white-space:nowrap}.bar nav a{white-space:nowrap;border-radius:6px;padding-inline:5px}.bar nav a:nth-child(1){min-width:70px}.bar nav a:nth-child(2){min-width:157px}.bar nav .audience-link{min-width:118px}
 .hero>div{min-width:0}.hero h1{min-height:3.12em}.hero .lead{min-height:7.75em}.hero .actions{display:grid;grid-template-columns:1fr;align-items:stretch;gap:8px}.hero .actions>*{min-height:52px}.hero .note{min-height:2.76em}.hero .line{border-radius:8px;padding:10px 12px}
 .tile{position:relative;text-decoration:none;color:var(--ink);min-height:290px;cursor:pointer}.tile h3{min-height:2.6em}.tile p{margin-bottom:16px}.tile .tile-cta{display:flex;align-items:center;min-height:48px;margin-top:auto;font-weight:700;color:var(--primary);text-decoration:underline;text-underline-offset:4px}.tile:focus-visible{outline-offset:2px}
@@ -78,7 +78,7 @@ a:active,button:not(:disabled):active,summary:active{filter:brightness(.92)}.til
 .form-status,.form-status:empty,.form-status:not(:empty){min-block-size:8em;margin-top:16px;padding:12px;border-left:3px solid transparent}
 .form-status.error{border-left-color:var(--error)}.form-status.success{border-left-color:var(--success)}
 @media(min-width:1100px){.form-completion{min-block-size:3.1em}.form-status,.form-status:empty,.form-status:not(:empty){min-block-size:5em}}
-.langs{flex-basis:132px}
+.langs{flex-basis:144px}
 .breadcrumbs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:20px;font-size:.9rem;color:var(--muted)}.breadcrumbs a{display:inline-flex;align-items:center;min-height:44px}.breadcrumbs span:before{content:'/';margin-right:10px}
 .service-hero{display:grid;gap:28px;align-items:start}.service-hero>div{min-width:0}.service-hero h1{font-size:clamp(2rem,4.4vw,3.6rem);min-block-size:4.16em}.eyebrow{color:var(--muted);font-size:.9rem;letter-spacing:.02em;margin-bottom:14px}.service-hero .lead{min-block-size:7.75em}.service-hero .actions{display:grid;grid-template-columns:1fr;align-items:stretch}.service-hero .actions>*{min-height:52px;border-radius:8px}.service-summary{background:var(--wash);border:1px solid var(--rule);border-radius:var(--radius);padding:24px;min-width:0}.service-summary h2{font-size:clamp(1.4rem,2.3vw,1.9rem);min-block-size:2.26em}.service-summary ul,.service-list{padding-left:22px;margin:0}.service-summary li,.service-list li{padding:8px 0;min-block-size:4.65em}.service-scope aside p{min-block-size:15.5em}.service-faq h2{min-block-size:2.26em}.service-nav{display:grid;grid-template-columns:1fr;gap:10px}.service-nav a{display:flex;align-items:center;padding:14px 16px;border:1px solid var(--rule);border-radius:10px;min-height:76px;background:white;text-decoration:none}.service-nav [aria-current]{font-weight:750;background:var(--wash);border-color:var(--primary)}
 @media(min-width:600px){.service-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -89,7 +89,7 @@ a:active,button:not(:disabled):active,summary:active{filter:brightness(.92)}.til
 .request-receipt{margin:1rem 0;padding:1rem;border:1px solid var(--rule);background:var(--wash);border-radius:12px}.request-receipt p{margin-bottom:.75rem}.form-selection{min-height:3.1em;margin:.5rem 0}.dock .btn{min-width:0;font-size:.85rem}.bar nav .account-link{display:none}.dock-account{min-height:44px}@media(min-width:1200px){.bar nav .account-link{display:inline-flex}}
 
 /* Consistent header and a compact mobile service overview. */
-.brand{align-self:center;line-height:1;min-height:44px;box-sizing:border-box;flex-shrink:0;transform:none}
+.brand{align-self:center;justify-content:center;padding-inline:6px;line-height:1;min-height:44px;box-sizing:border-box;flex-shrink:0;transform:none}
 .brand span{line-height:1;flex-shrink:0}
 footer a,footer button{color:#fff}footer .brand span{color:var(--accent)}
 .mobile-language,.mobile-account{display:none}
@@ -100,10 +100,10 @@ footer a,footer button{color:#fff}footer .brand span{color:var(--accent)}
 body[data-screen=home] .hero-line{display:block}
 textarea[name=details]{min-height:140px;line-height:1.5}
 @media(hover:hover) and (pointer:fine){
- .brand:hover{background:transparent;color:var(--primary);box-shadow:none;transform:none}
- .brand:hover span{border-color:var(--primary);background:var(--wash)}
- footer .brand:hover{color:#fff}footer .brand:hover span{background:#ffffff0d;border-color:var(--accent)}
- footer a:not(.brand):hover,footer button:hover{color:#fff;background:#ffffff18}
+ .brand:hover{background:var(--wash);color:var(--primary);box-shadow:none;transform:none}
+ .brand:hover span{border-color:var(--primary)}
+ footer .brand:hover{color:#fff;background:#ffffff18}footer .brand:hover span{border-color:var(--accent)}
+ footer a:not(.brand):hover,footer button:hover{color:#fff!important;background:#ffffff18!important}
  .mobile-account:hover{background:var(--wash);border-color:#819387}
 }
 @media(max-width:1199px){header .bar nav,header .bar .top{display:none}.mobile-account{display:inline-flex}}
@@ -135,3 +135,7 @@ textarea[name=details]{min-height:140px;line-height:1.5}
  #services .tile .tile-cta{font-size:.8rem;line-height:1.35;min-height:2.7em;padding-top:0}
  textarea[name=details]{min-height:160px}
 }
+
+/* Suppress browser tap flashes; retain the explicit active and keyboard focus states. */
+a,button,summary,input,select,textarea,label{-webkit-tap-highlight-color:transparent}
+:root{color-scheme:light}

@@ -18,3 +18,12 @@ body[data-mode] footer .brand{margin-bottom:8px}
  .portal-main{padding-top:24px}
  .portal-main>.lead{font-size:1rem;min-height:4.65em}
 }
+
+#portal-refresh{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:224px;padding:10px 14px;border:1px solid #819387;border-radius:9px;background:var(--surface);text-decoration:none;font-weight:650}
+#portal-refresh:before{content:'↻';width:18px;height:18px;display:inline-grid;place-items:center;line-height:1;flex-shrink:0}
+#portal-refresh[data-state=ok]:before{content:'✓';color:var(--success)}
+#portal-refresh[data-state=error]:before{content:'!';color:var(--error)}
+#portal-refresh[data-state=loading]:before{content:'';border:2px solid var(--rule);border-top-color:var(--primary);border-radius:50%;animation:portal-spin .7s linear infinite}
+.portal-main #portal-refresh:disabled{opacity:1;color:var(--muted);cursor:wait}
+@keyframes portal-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#portal-refresh[data-state=loading]:before{animation:none;border-style:dashed}}
