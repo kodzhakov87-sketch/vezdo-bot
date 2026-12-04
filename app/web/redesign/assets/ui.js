@@ -181,7 +181,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){syncSubmit();selected()
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-polish').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-footer').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {

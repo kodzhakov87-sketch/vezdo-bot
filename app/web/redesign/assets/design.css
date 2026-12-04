@@ -139,3 +139,16 @@ textarea[name=details]{min-height:140px;line-height:1.5}
 /* Suppress browser tap flashes; retain the explicit active and keyboard focus states. */
 a,button,summary,input,select,textarea,label{-webkit-tap-highlight-color:transparent}
 :root{color-scheme:light}
+
+/* Footer columns align at the top and keep their own vertical rhythm. */
+.foot{align-items:start;gap:24px 40px}
+.foot>div{min-width:0}
+footer .brand{flex-basis:auto;width:max-content;justify-content:center;margin-left:-6px}
+.foot>div:first-child>p{margin-top:8px;max-width:30ch;line-height:1.5}
+.foot>div:nth-child(2){display:grid;gap:4px;align-content:start;justify-items:start}
+.foot>div:nth-child(2)>a,.foot>div:nth-child(2)>button{display:inline-flex;align-items:center;justify-content:flex-start;text-align:left;padding:8px 0;min-height:44px;line-height:1.4}
+.foot .contacts{display:grid;grid-template-columns:1fr;gap:10px;align-content:start;justify-items:stretch;margin:0;width:min(100%,260px)}
+.foot .contacts a{width:100%;justify-content:flex-start;min-width:0;gap:10px;min-height:46px;padding:10px 14px;line-height:1.4}
+.footer-meta{margin-top:28px;padding-top:20px;border-top:1px solid #ffffff26;line-height:1.6;max-width:1200px}
+@media(min-width:760px){.foot{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr)}}
+@media(max-width:759px){.foot{grid-template-columns:1fr;gap:20px}.foot .contacts{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}.foot .contacts a:last-child{grid-column:1/-1}.footer-meta{margin-top:24px;font-size:.85rem}}

@@ -102,7 +102,7 @@
   }
   async function start(){
     try{
-      const response=await fetch('/assets/portal-i18n.json?v=20261204-polish');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
+      const response=await fetch('/assets/portal-i18n.json?v=20261204-footer');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
       const all=word('option','all');all.value='';$('filter').append(all);for(const status of states){const o=word('option',status);o.value=status;$('filter').append(o);}
       account=await api('/api/portal/session');applyLanguage(lang);await load();
       $('refresh').onclick=()=>load(false,true);$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
