@@ -86,7 +86,8 @@
     "payment": "Оплата",
     "refresh_loading": "Обновляем статусы…",
     "refresh_ok": "Статусы обновлены",
-    "refresh_error": "Не обновлено — повторить"
+    "refresh_error": "Не обновлено — повторить",
+    "signed_email": "Вход выполнен через email"
   },
   "en": {
     "my": "My requests",
@@ -175,7 +176,8 @@
     "payment": "Payment",
     "refresh_loading": "Refreshing statuses…",
     "refresh_ok": "Statuses up to date",
-    "refresh_error": "Not refreshed — retry"
+    "refresh_error": "Not refreshed — retry",
+    "signed_email": "Signed in with email"
   },
   "me": {
     "my": "Moji zahtjevi",
@@ -264,6 +266,7 @@
     "payment": "Plaćanje",
     "refresh_loading": "Osvježavanje statusa…",
     "refresh_ok": "Statusi su ažurirani",
-    "refresh_error": "Nije ažurirano — pokušajte ponovo"
+    "refresh_error": "Nije ažurirano — pokušajte ponovo",
+    "signed_email": "Prijavljeni ste putem emaila"
   }
 }

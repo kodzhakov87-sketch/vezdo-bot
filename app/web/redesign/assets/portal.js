@@ -4,6 +4,7 @@
   const manager=document.body.dataset.mode==='manager',section=manager?'manager':'requests';
   const $=id=>document.getElementById('portal-'+id),states=['received','clarifying','searching','proposal','working','completed','waiting','cancelled'];
   let dictionary,text,categories,account,nonce,records=[],busy=false,generation=0,firstLoad=true,feedbackKey='',authReady=false,authPending=false,authAttempt=0,authTimer;
+  let workflowUI;
   let refreshState='idle';
   function refreshControl(state=refreshState){refreshState=state;const button=$('refresh');button.dataset.state=state;button.disabled=state==='loading';button.setAttribute('aria-busy',String(state==='loading'));button.textContent=text?.[state==='idle'?'refresh':'refresh_'+state]||text?.refresh||'';}
   const drafts=new Map(),scripts=new Map(),header=window.VezdomHeader?.mount(lang)||{setLanguage(){}};
@@ -18,7 +19,7 @@
   const canManage=()=>manager&&(account?.manager||account?.demo);
   function showAccount(){
     const signed=Boolean(account?.authenticated),hasRequests=records.length>0;
-    $('identity').textContent=signed?text.signed+(account.name?' · '+account.name:''):hasRequests?text.browser_requests:'';
+    $('identity').textContent=signed?(account.auth_method==='email'?text.signed_email:text.signed)+(account.name?' · '+account.name:''):hasRequests?text.browser_requests:'';
     $('identity').hidden=!signed&&!hasRequests;$('device').textContent=signed?'':hasRequests?text.device:text.signin_help;$('device').hidden=signed;
     $('login').hidden=signed||!account?.bot_id;$('login').disabled=!authReady||authPending;$('login').setAttribute('aria-busy',String(authPending));
     $('logout').hidden=!signed;$('clear').hidden=signed||!hasRequests;$('manager').hidden=!account?.manager;
@@ -69,12 +70,12 @@
     for(const a of document.querySelectorAll('[data-portal-home]')){a.href='/'+lang;a.querySelector('span').textContent=text.home;}
     for(const a of document.querySelectorAll('.brand'))a.href='/'+lang;
     for(const a of document.querySelectorAll('.langs a')){a.toggleAttribute('aria-current',a.href.includes('/'+lang+'/'+section));if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','page');}
-    $('new').href='/'+lang+'#request';$('manager').href='/'+lang+'/manager';
+    $('new').href='/'+lang+'#request';$('manager').href='/_office';
     for(const el of document.querySelectorAll('[data-portal-text]'))el.textContent=(text[el.dataset.portalText]||el.dataset.portalText)+(el.dataset.suffix||'');
     for(const el of document.querySelectorAll('[data-timestamp]'))el.textContent=date(Number(el.dataset.timestamp));
     for(const el of document.querySelectorAll('[data-category-label]'))el.textContent=categories[el.dataset.categoryLabel]||el.dataset.categoryLabel;
     for(const image of $('requests').querySelectorAll('img'))image.alt=text.photo;
-    header.setLanguage(lang);refreshControl();showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
+    workflowUI?.setLanguage(lang);header.setLanguage(lang);refreshControl();showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
   }
   function navigateLanguage(next,push=true,restored){
     if(!dictionary[next])return;
@@ -88,7 +89,7 @@
   function script(src){if(!scripts.has(src))scripts.set(src,new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{scripts.delete(src);reject(Error('script_failed'));};document.head.append(s);}));return scripts.get(src);}
   async function authenticate(data,attemptNonce){
     authPending=true;showAccount();
-    try{await api('/api/portal/login',{...data,nonce:attemptNonce});nonce=null;account=await api('/api/portal/session');records=[];drafts.clear();await load();}
+    try{await api('/api/portal/login',{...data,nonce:attemptNonce});nonce=null;account=await api('/api/portal/session');records=[];drafts.clear();await load();await workflowUI?.refresh();}
     catch{say('auth_error');await challenge().catch(()=>{});}finally{authPending=false;showAccount();}
   }
   async function prepareLogin(){
@@ -98,11 +99,11 @@
   }
   async function signOut(){
     if(!account.authenticated&&!confirm(text.logout_warning))return;++generation;++authAttempt;clearTimeout(authTimer);records=[];drafts.clear();$('requests').replaceChildren();
-    try{await api('/api/portal/logout',{});account=await api('/api/portal/session');authPending=false;renderRecords();say('');await prepareLogin();}catch{say('error');}
+    try{await api('/api/portal/logout',{});account=await api('/api/portal/session');authPending=false;renderRecords();say('');await workflowUI?.refresh();await prepareLogin();}catch{say('error');}
   }
   async function start(){
     try{
-      const response=await fetch('/assets/portal-i18n.json?v=20261204-footer');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
+      const response=await fetch('/assets/portal-i18n.json?v=20261204-workflow');if(!response.ok)throw Error();dictionary=await response.json();text=dictionary[lang];categories=text.categories||{};
       const all=word('option','all');all.value='';$('filter').append(all);for(const status of states){const o=word('option',status);o.value=status;$('filter').append(o);}
       account=await api('/api/portal/session');applyLanguage(lang);await load();
       $('refresh').onclick=()=>load(false,true);$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
@@ -112,6 +113,7 @@
         try{window.Telegram.Login.auth({bot_id:account.bot_id,lang:lang==='ru'?'ru':'en'},user=>{if(id!==authAttempt)return;clearTimeout(authTimer);authPending=false;if(user)authenticate({user},attemptNonce);else{say('auth_cancelled');showAccount();}});}
         catch{clearTimeout(authTimer);authPending=false;say('auth_block');showAccount();}
       };
+      if(!manager&&window.VezdomWorkflow){const root=node('section');$('requests').after(root);try{workflowUI=await window.VezdomWorkflow.mount(root,'client',lang);document.body.classList.add('has-workflow');}catch{root.remove();}}
       await prepareLogin();
       setInterval(()=>{if(document.visibilityState==='visible'&&(records.length||account.authenticated)&&(!manager||!drafts.size)&&!$('requests').contains(document.activeElement))load(true);},20000);
       setInterval(()=>{if(!account.authenticated&&!authPending)challenge().catch(()=>{});},480000);

@@ -8,7 +8,7 @@ from app.service_pages import SERVICE_PAGES,PAGE_LANGUAGES,HTML_LANGUAGES,HREFLA
 from app.service_site import CATEGORIES
 ROOT=Path(__file__).resolve().parents[1]/'app/web/redesign'
 ME=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
-VERSION='20261204-footer'
+VERSION='20261204-workflow'
 def clean(s):
  s=re.sub(r'\sdata-i18n="[^"]*"','',s)
  for tag in ['section','div','p','span','a']:

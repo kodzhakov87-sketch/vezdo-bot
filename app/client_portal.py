@@ -198,7 +198,12 @@ class PortalStore:
         return version
 
 
-def register_portal(app, leads, settings, require_admin, portal):
+def register_portal(app, leads, settings, require_admin, portal, workflow=None):
+    original_admin = require_admin
+    def require_admin(request):
+        if workflow and workflow.manager(request):
+            return
+        original_admin(request)
     cookie_name = LOCAL_COOKIE if settings.estate_demo else COOKIE
     def current(request):
         return portal.session(request.cookies.get(cookie_name, ''))
@@ -237,10 +242,11 @@ def register_portal(app, leads, settings, require_admin, portal):
     async def session(request):
         user = current(request)
         admins = {int(x.strip()) for x in settings.admin_ids.split(',') if x.strip()}
-        return web.json_response({'authenticated': bool(user and user['telegram_id']),
+        return web.json_response({'authenticated': bool(user and user['telegram_id'] is not None),
+                                  'auth_method': 'email' if user and user['telegram_id'] is not None and user['telegram_id'] < 0 else 'telegram',
                                   'browser_session': bool(user),
                                   'name': user['display_name'] if user and user['telegram_id'] else '',
-                                  'manager': bool(user and user['telegram_id'] in admins),
+                                  'manager': workflow.manager(request) if workflow else bool(user and user['telegram_id'] in admins),
                                   'demo': settings.estate_demo,
                                   'bot_id': int(settings.bot_token.get_secret_value().split(':')[0]) if settings.bot_token.get_secret_value() else 0})
 
@@ -329,6 +335,8 @@ def register_portal(app, leads, settings, require_admin, portal):
         if language not in {'ru', 'en', 'me'} or not settings.estate_services_enabled:
             raise web.HTTPNotFound()
         manager = request.match_info['section'] == 'manager'
+        if manager and workflow and not workflow.manager(request):
+            raise web.HTTPNotFound()
         labels = {'ru': ['Мои заявки', 'Заявки клиентов', 'На главную', 'Загружаем заявки…'],
                   'en': ['My requests', 'Customer requests', 'Home', 'Loading requests…'],
                   'me': ['Moji zahtjevi', 'Zahtjevi klijenata', 'Početna', 'Učitavanje zahtjeva…']}[language]

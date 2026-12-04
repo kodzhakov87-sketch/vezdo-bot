@@ -38,6 +38,7 @@ from app.service_pages import SERVICE_BY_SLUG, PAGE_LANGUAGES, HREFLANGS
 from app.service_site import validate_service_request, render_service_document, notification_messages
 from app.service_photos import ServiceLeadStore, sanitise_photo, read_photo_form, deliver_service_request
 from app.client_portal import COOKIE, LOCAL_COOKIE, SESSION_SECONDS, register_portal
+from app.service_workflow import register_workflow
 
 SERVICES_SEO = web.AppKey("services_seo", bool)
 PREVIEW_SEO = web.AppKey("preview_seo", bool)
@@ -52,6 +53,12 @@ class EstateSettings(BaseSettings):
     admin_ids: str = ""
     admin_chat_id: int | None = None
     estate_public_url: str = ""
+    estate_manager_credentials: Path | None = None
+    estate_smtp_host: str = ""
+    estate_smtp_port: int = 587
+    estate_smtp_from: str = ""
+    estate_smtp_user: str = ""
+    estate_smtp_password: SecretStr = SecretStr("")
     estate_google_site_verification: str = Field(default="", pattern=r"^[A-Za-z0-9_-]{0,128}$")
     estate_database_path: Path = Path("data/estate.db")
     estate_catalog_path: Path = Path("data/properties.json")
@@ -121,7 +128,7 @@ async def security_headers(request, handler):
     })
     legacy = request.path == "/estate" or bool(re.fullmatch(r"/[^/]+/(?:property|city)/[^/]+", request.path))
     raw_html = request.path.startswith("/static/") and request.path.lower().endswith((".html", ".htm"))
-    private = request.path.startswith('/api/portal/') or request.path.startswith('/api/admin/requests') or bool(re.fullmatch(r'/(ru|en|me)/(requests|manager)',request.path))
+    private = request.path.startswith('/_office') or request.path.startswith('/api/workflow/') or bool(re.fullmatch(r'/(ru|en|me)/provider',request.path)) or request.path.startswith('/api/portal/') or request.path.startswith('/api/admin/requests') or bool(re.fullmatch(r'/(ru|en|me)/(requests|manager)',request.path))
     if private:
         response.headers.update({'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex, nofollow, noarchive'})
         response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://oauth.telegram.org").replace('frame-src https://www.google.com', 'frame-src https://oauth.telegram.org https://www.google.com')
@@ -445,6 +452,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         async with ClientSession(timeout=ClientTimeout(total=20)) as session:
             last_purge = 0.0
             while True:
+                await workflow.deliver_notifications(session)
                 if time.monotonic() - last_purge > 3600:
                     await asyncio.to_thread(store.purge_photos)
                     last_purge = time.monotonic()
@@ -483,7 +491,8 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         raise web.HTTPPermanentRedirect(target)
 
     app.cleanup_ctx.append(lifecycle)
-    register_portal(app,store,settings,require_admin,portal)
+    workflow = register_workflow(app,store,settings,require_admin)
+    register_portal(app,store,settings,require_admin,portal,workflow)
     app.router.add_get("/api/catalog", catalog)
     app.router.add_get("/api/site", config_get)
     app.router.add_put("/api/admin/site", config_put)
