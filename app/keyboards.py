@@ -39,6 +39,7 @@ def consent_keyboard(language: str) -> InlineKeyboardMarkup:
 
 def main_keyboard(language: str) -> InlineKeyboardMarkup:
     rows = [
+        [({"ru": "🏡 Недвижимость", "en": "🏡 Real estate", "me": "🏡 Nekretnine"}[language], "menu:estate")],
         [(button(language, "need_help"), "menu:client")],
         [(button(language, "parking"), "menu:parking")],
         [(button(language, "tow_check"), "menu:tow_check")],

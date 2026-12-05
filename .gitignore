@@ -9,4 +9,8 @@ __pycache__/
 data/*.db
 data/*.db-*
 data/backups/
+data/properties.json
+data/estate-preview-properties.json
+data/estate-images/
+data/estate-preview-images/
 logs/
