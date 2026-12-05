@@ -169,3 +169,5 @@ footer .brand{flex-basis:auto;width:max-content;justify-content:center;margin-le
 @media(prefers-reduced-motion:reduce){.reveal-pending{opacity:1;transform:none}.reveal-item,.hero figure img{transition:none!important}.hero figure img,.hero figure.image-engaged img{transform:none}}
 
 .reveal-pending:focus-within{opacity:1;transform:none}
+
+.contact-email{display:inline-flex;align-items:center;gap:8px;min-height:48px;overflow-wrap:anywhere}.footer-contact-block .contact-email{font-size:1.05rem;text-decoration:none}.contact-email .contact-icon{width:22px;height:22px}

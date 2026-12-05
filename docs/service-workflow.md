@@ -46,5 +46,13 @@ link to the signed-in Telegram account. An already registered separate email
 identity is not silently merged into another account. Real delivery must be tested
 after sender/domain verification; local SMTP tests alone do not verify delivery.
 
+Production email was verified on 2026-12-05: Resend SMTP on port 587 with STARTTLS,
+sender/contact `info@vezdom.com`. Port 465 is not reachable from this host.
+Incoming MX is `receive-euw1.forge.rmta.net` (priority 10); read incoming mail
+in the Resend Inbox dashboard. A real code arrived in this inbox, authenticated
+the test session, and was rejected on reuse. The test created no customer request.
+Keep SMTP credentials only in the server environment file, readable by the service
+group and not by other users; never put API keys in the repository or frontend.
+
 Google Sheets synchronization is a later phase. The database agreement ledger is
 the current source of truth; no external spreadsheet or financial record is created.

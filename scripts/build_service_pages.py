@@ -8,7 +8,7 @@ from app.service_pages import SERVICE_PAGES,PAGE_LANGUAGES,HTML_LANGUAGES,HREFLA
 from app.service_site import CATEGORIES
 ROOT=Path(__file__).resolve().parents[1]/'app/web/redesign'
 ME=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
-VERSION='20261204-motion'
+VERSION='20261204-email'
 def clean(s):
  s=re.sub(r'\sdata-i18n="[^"]*"','',s)
  for tag in ['section','div','p','span','a']:
@@ -51,7 +51,7 @@ def head(s,lang,suffix,title,description,faq,service=None):
   s=re.sub(r'<meta '+selector+r' content="[^"]*">',lambda _:'<meta '+selector+' content="'+escape(value,quote=True)+'">',s,count=1)
  s=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="'+url+'">',s,count=1)
  s=re.sub(r'<meta property="og:image:alt" content="[^"]*">','<meta property="og:image:alt" content="VEZDOM — services and specialists in Montenegro">',s,count=1)
- graph=[{'@type':'Organization','@id':'https://vezdom.com/#organization','name':'VEZDOM','url':'https://vezdom.com','telephone':'+38268414264'},{'@type':'FAQPage','inLanguage':HTML_LANGUAGES[lang],'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in faq]}]
+ graph=[{'@type':'Organization','@id':'https://vezdom.com/#organization','name':'VEZDOM','url':'https://vezdom.com','telephone':'+38268414264','email':'info@vezdom.com'},{'@type':'FAQPage','inLanguage':HTML_LANGUAGES[lang],'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in faq]}]
  if service:
   graph += [{'@type':'Service','name':service,'serviceType':{'ru':'Подбор исполнителя','en':'Provider matching','me':'Pronalaženje izvođača'}[lang],'areaServed':{'@type':'Country','name':'Montenegro'},'provider':{'@id':'https://vezdom.com/#organization'},'url':url},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':{'ru':'Главная','en':'Home','me':'Početna'}[lang],'item':'https://vezdom.com/'+lang},{'@type':'ListItem','position':2,'name':service,'item':url}]}]
  data=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('</','<\\/')
