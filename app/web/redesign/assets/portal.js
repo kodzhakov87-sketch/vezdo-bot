@@ -4,7 +4,7 @@
   const manager=document.body.dataset.mode==='manager',section=manager?'manager':'requests';
   const $=id=>document.getElementById('portal-'+id),states=['received','clarifying','searching','proposal','working','completed','waiting','cancelled'];
   let dictionary,text,categories,account,nonce,records=[],busy=false,generation=0,firstLoad=true,feedbackKey='',authReady=false,authPending=false,authAttempt=0,authTimer;
-  let workflowUI;
+  let workflowUI,rentalUI;
   let refreshState='idle';
   function refreshControl(state=refreshState){refreshState=state;const button=$('refresh');button.dataset.state=state;button.disabled=state==='loading';button.setAttribute('aria-busy',String(state==='loading'));button.textContent=text?.[state==='idle'?'refresh':'refresh_'+state]||text?.refresh||'';}
   const drafts=new Map(),scripts=new Map(),header=window.VezdomHeader?.mount(lang)||{setLanguage(){}};
@@ -75,7 +75,7 @@
     for(const el of document.querySelectorAll('[data-timestamp]'))el.textContent=date(Number(el.dataset.timestamp));
     for(const el of document.querySelectorAll('[data-category-label]'))el.textContent=categories[el.dataset.categoryLabel]||el.dataset.categoryLabel;
     for(const image of $('requests').querySelectorAll('img'))image.alt=text.photo;
-    workflowUI?.setLanguage(lang);header.setLanguage(lang);refreshControl();showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
+    workflowUI?.setLanguage(lang);rentalUI?.setLanguage(lang);header.setLanguage(lang);refreshControl();showAccount();say(feedbackKey);window.scrollTo({left:x,top:y,behavior:'instant'});
   }
   function navigateLanguage(next,push=true,restored){
     if(!dictionary[next])return;
@@ -89,7 +89,7 @@
   function script(src){if(!scripts.has(src))scripts.set(src,new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{scripts.delete(src);reject(Error('script_failed'));};document.head.append(s);}));return scripts.get(src);}
   async function authenticate(data,attemptNonce){
     authPending=true;showAccount();
-    try{await api('/api/portal/login',{...data,nonce:attemptNonce});nonce=null;account=await api('/api/portal/session');records=[];drafts.clear();await load();await workflowUI?.refresh();}
+    try{await api('/api/portal/login',{...data,nonce:attemptNonce});nonce=null;account=await api('/api/portal/session');records=[];drafts.clear();await load();await workflowUI?.refresh();await rentalUI?.refresh();}
     catch{say('auth_error');await challenge().catch(()=>{});}finally{authPending=false;showAccount();}
   }
   async function prepareLogin(){
@@ -99,7 +99,7 @@
   }
   async function signOut(){
     if(!account.authenticated&&!confirm(text.logout_warning))return;++generation;++authAttempt;clearTimeout(authTimer);records=[];drafts.clear();$('requests').replaceChildren();
-    try{await api('/api/portal/logout',{});account=await api('/api/portal/session');authPending=false;renderRecords();say('');await workflowUI?.refresh();await prepareLogin();}catch{say('error');}
+    try{await api('/api/portal/logout',{});account=await api('/api/portal/session');authPending=false;renderRecords();say('');await workflowUI?.refresh();await rentalUI?.refresh();await prepareLogin();}catch{say('error');}
   }
   async function start(){
     try{
@@ -114,6 +114,7 @@
         catch{clearTimeout(authTimer);authPending=false;say('auth_block');showAccount();}
       };
       if(!manager&&window.VezdomWorkflow){const root=node('section');$('requests').after(root);try{workflowUI=await window.VezdomWorkflow.mount(root,'client',lang);document.body.classList.add('has-workflow');}catch{root.remove();}}
+      if(!manager&&window.VezdomRentalBookings){const rentals=node('section');$('requests').after(rentals);try{rentalUI=await window.VezdomRentalBookings.mount(rentals,lang);}catch{rentals.remove();}}
       await prepareLogin();
       setInterval(()=>{if(document.visibilityState==='visible'&&(records.length||account.authenticated)&&(!manager||!drafts.size)&&!$('requests').contains(document.activeElement))load(true);},20000);
       setInterval(()=>{if(!account.authenticated&&!authPending)challenge().catch(()=>{});},480000);

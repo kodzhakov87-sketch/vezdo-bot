@@ -124,6 +124,9 @@ class PortalStore:
             if session['telegram_id'] is None:
                 db.execute('UPDATE portal_owners SET session_hash=?,telegram_id=? WHERE session_hash=? AND telegram_id IS NULL',
                            (new_hash, user['id'], old_hash))
+                if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='rental_bookings'").fetchone():
+                    db.execute('UPDATE rental_bookings SET session_hash=?,user_id=? WHERE session_hash=? AND user_id IS NULL',
+                               (new_hash,user['id'],old_hash))
             db.execute('DELETE FROM portal_sessions WHERE token_hash=?', (old_hash,))
         return new_token
 
