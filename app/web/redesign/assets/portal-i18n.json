@@ -1,6 +1,6 @@
 {
   "ru": {
-    "my": "Мои заявки",
+    "my": "Мой кабинет",
     "manager": "Заявки клиентов",
     "login": "Войти через Telegram",
     "intro": "Здесь видны ваши обращения и обновления менеджера. Для доступа с другого устройства войдите через Telegram или email.",
@@ -90,7 +90,7 @@
     "signed_email": "Вход выполнен через email"
   },
   "en": {
-    "my": "My requests",
+    "my": "My account",
     "manager": "Customer requests",
     "login": "Sign in with Telegram",
     "intro": "View your requests and manager updates here. Sign in with Telegram or email to access them on another device.",
@@ -180,7 +180,7 @@
     "signed_email": "Signed in with email"
   },
   "me": {
-    "my": "Moji zahtjevi",
+    "my": "Moj nalog",
     "manager": "Zahtjevi klijenata",
     "login": "Prijavite se putem Telegrama",
     "intro": "Ovdje su vaši zahtjevi i obavještenja menadžera. Prijavite se putem Telegrama ili emaila za pristup sa drugog uređaja.",

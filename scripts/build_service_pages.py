@@ -8,7 +8,7 @@ from app.service_pages import SERVICE_PAGES,PAGE_LANGUAGES,HTML_LANGUAGES,HREFLA
 from app.service_site import CATEGORIES
 ROOT=Path(__file__).resolve().parents[1]/'app/web/redesign'
 ME=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
-VERSION='20261205-rentals'
+VERSION='20261205-accounts'
 def clean(s):
  s=re.sub(r'\sdata-i18n="[^"]*"','',s)
  for tag in ['section','div','p','span','a']:
@@ -58,6 +58,8 @@ def head(s,lang,suffix,title,description,faq,service=None):
  s=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda _:'<script type="application/ld+json">'+data+'</script>',s,count=1,flags=re.S)
  return language_links(s,lang,suffix)
 def assets(s):
+ s=re.sub(r'<link rel="stylesheet" href="/assets/customer-accounts\.css[^"]*">','',s)
+ s=s.replace('</head>','<link rel="stylesheet" href="/assets/customer-accounts.css?v='+VERSION+'"></head>',1)
  s=re.sub(r'<script defer src="/assets/motion\.js[^\"]*"></script>','',s)
  s=re.sub(r'<meta name="(?:theme-color|apple-mobile-web-app-status-bar-style)"[^>]*>','',s)
  s=s.replace('</head>','<meta name="theme-color" content="#faf8f2"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head>',1)

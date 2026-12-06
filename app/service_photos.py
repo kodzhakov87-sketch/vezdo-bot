@@ -84,6 +84,8 @@ class ServiceLeadStore(LeadStore):
             db.execute('INSERT INTO estate_leads(id,request_key,payload_hash,created_at,payload) VALUES(?,?,?,?,?)',(identifier,key,digest,now,encoded))
             if payload.get('platform') == 'services':
                 self.portal.own(db,identifier,owner)
+                if payload.get('role')=='client':
+                    self.portal.customers.capture(db,'service',identifier,owner,payload.get('answers',{}))
             if photo is not None:
                 db.execute('INSERT INTO service_attachments VALUES(?,?,?,?,?)',(identifier,'image/jpeg',payload['attachment']['sha256'],photo,now))
             db.executemany('INSERT INTO estate_deliveries(lead_id,chat_id) VALUES(?,?)',[(identifier,chat) for chat in chats])

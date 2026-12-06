@@ -12,6 +12,7 @@ from pathlib import Path
 
 from aiohttp import web
 from app.estate import validate_telegram_data
+from app.customer_accounts import CustomerStore
 
 COOKIE = '__Host-vezdom_client'
 LOCAL_COOKIE = 'vezdom_client_local'
@@ -69,6 +70,7 @@ class PortalStore:
                     nonce_hash TEXT PRIMARY KEY, session_hash TEXT NOT NULL,
                     expires_at INTEGER NOT NULL);
             ''')
+        self.customers=CustomerStore(leads)
 
     def session(self, token):
         if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
@@ -85,6 +87,7 @@ class PortalStore:
             db.execute('DELETE FROM portal_sessions WHERE expires_at<?', (int(time.time()),))
             db.execute('INSERT INTO portal_sessions(token_hash,expires_at) VALUES(?,?)',
                        (digest(token), int(time.time()) + SESSION_SECONDS))
+            self.customers.ensure(db,digest(token))
         return token
 
     @staticmethod
@@ -119,6 +122,7 @@ class PortalStore:
             db.execute('DELETE FROM portal_challenges WHERE session_hash=?', (old_hash,))
             db.execute('INSERT INTO portal_sessions VALUES(?,?,?,?)',
                        (new_hash, int(time.time()) + SESSION_SECONDS, user['id'], user.get('name', '')[:100]))
+            self.customers.claim(db,old_hash,new_hash,user['id'],session['telegram_id'] is None)
             # Only this browser's anonymous requests can be claimed. A different
             # signed-in person's requests are never moved to the new identity.
             if session['telegram_id'] is None:
@@ -340,9 +344,9 @@ def register_portal(app, leads, settings, require_admin, portal, workflow=None):
         manager = request.match_info['section'] == 'manager'
         if manager and workflow and not workflow.manager(request):
             raise web.HTTPNotFound()
-        labels = {'ru': ['Мои заявки', 'Заявки клиентов', 'На главную', 'Загружаем заявки…'],
-                  'en': ['My requests', 'Customer requests', 'Home', 'Loading requests…'],
-                  'me': ['Moji zahtjevi', 'Zahtjevi klijenata', 'Početna', 'Učitavanje zahtjeva…']}[language]
+        labels = {'ru': ['Мой кабинет', 'Заявки клиентов', 'На главную', 'Загружаем заявки…'],
+                  'en': ['My account', 'Customer requests', 'Home', 'Loading requests…'],
+                  'me': ['Moj nalog', 'Zahtjevi klijenata', 'Početna', 'Učitavanje zahtjeva…']}[language]
         title = labels[1 if manager else 0]
         doc = (Path(__file__).parent/'web/redesign/portal.html').read_text(encoding='utf-8')
         for key, value in {'LANG': language, 'HTML_LANG': 'cnr-Latn' if language == 'me' else language,

@@ -134,6 +134,7 @@ class RentalStore:
             db.execute('INSERT INTO rental_bookings VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 (identifier,car_id,car['company'],start,end,'pending',now,now+HOLD_SECONDS,owner['token_hash'],owner['telegram_id'],name,contact,note,lang,car['price'],car['price']*days,mutation,fingerprint))
             booking=dict(db.execute('SELECT * FROM rental_bookings WHERE id=?',(identifier,)).fetchone())
+            self.leads.portal.customers.capture(db,'rental',identifier,owner,booking)
             self.event(db,booking,'pending','client')
             return booking
 
@@ -243,7 +244,7 @@ class RentalRuntime:
     async def logout(self,request):
         await self.workflow.body(request)
         with self.leads.connect() as db:db.execute('DELETE FROM rental_sessions WHERE token_hash=?',(digest(request.cookies.get(self.cookie,'')),))
-        response=web.json_response({'ok':True});response.del_cookie(self.cookie,path='/');return response
+        response=web.json_response({'ok':True});response.del_cookie(self.cookie,path='/',secure=not self.settings.estate_demo,httponly=True,samesite='Strict');return response
 
     async def dashboard(self,request):
         company=self.access(request)
@@ -254,6 +255,8 @@ class RentalRuntime:
             bookings=[dict(r) for r in db.execute('SELECT * FROM rental_bookings'+(' WHERE company=?' if company else '')+' ORDER BY created_at DESC LIMIT 300',(company,) if company else ())]
         for booking in bookings:
             for k in ('session_hash','payload_hash','mutation','user_id'):booking.pop(k,None)
+        with self.leads.connect() as db:
+            for booking in bookings:booking['customer_number']=self.leads.portal.customers.for_source(db,'rental',booking['id'])
         return web.json_response({'companies':companies,'cars':cars,'bookings':bookings})
 
     async def review(self,request):

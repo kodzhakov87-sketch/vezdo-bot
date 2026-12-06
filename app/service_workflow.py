@@ -184,6 +184,7 @@ class WorkflowStore:
                     answers = {k: redact(v) for k, v in answers.items()}
                 job.update(id=row['id'], created_at=row['created_at'], category=payload['category'], answers=answers,
                            photo=bool(payload.get('attachment')) and (role != 'provider' or bool(job['photo_approved'])))
+                if role in {'admin','client'}:job['customer_number']=self.leads.portal.customers.for_source(db,'service',row['id'])
                 if role == 'provider':
                     if job['provider'] != principal:
                         for key in ('amount', 'rate', 'fee', 'terms', 'client_approved', 'released'):

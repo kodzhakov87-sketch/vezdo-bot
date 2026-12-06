@@ -185,5 +185,6 @@
   "For email sign-in, we send a one-time code and store your verified address so you can access your requests. Emails are delivered through Resend; request details are not included in the sign-in email.": "Za prijavu putem emaila šaljemo jednokratni kod i čuvamo potvrđenu adresu radi pristupa vašim zahtjevima. Email se dostavlja putem servisa Resend; detalji zahtjeva nijesu uključeni u poruku sa kodom.",
   "Car rental": "Iznajmljivanje automobila",
   "Choose a rental company and a car for your dates. No prepayment; confirmation by the rental company.": "Izaberite kompaniju i automobil za željene datume. Bez avansa, uz potvrdu kompanije.",
-  "Choose a car": "Izaberite automobil"
+  "Choose a car": "Izaberite automobil",
+  "Your account stores your customer number, request history and contact details you provided. Reminder consent is stored separately and can be enabled or withdrawn in your account. Your information is available to you and VEZDOM managers, not to other customers.": "U nalogu se čuvaju broj klijenta, istorija zahtjeva i kontakt podaci koje ste ostavili. Saglasnost za podsjetnike čuva se odvojeno i može se dati ili povući u nalogu. Podaci su dostupni vama i menadžerima VEZDOM-a, a ne drugim klijentima."
 }
