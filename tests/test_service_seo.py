@@ -4,6 +4,7 @@ import pytest
 from aiohttp.test_utils import TestClient,TestServer
 from app.estate_web import EstateSettings,create_app
 from app.service_pages import PAGE_LANGUAGES,HREFLANGS
+from site_contract import public_urls
 
 @pytest.mark.asyncio
 async def test_service_crawl_boundaries_and_verification(tmp_path):
@@ -28,7 +29,10 @@ async def test_service_crawl_boundaries_and_verification(tmp_path):
         assert css.status==200 and 'X-Robots-Tag' not in css.headers
         sitemap=ET.fromstring(await (await client.get('/sitemap.xml')).text())
         ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','h':'http://www.w3.org/1999/xhtml'}
-        assert len(sitemap)==42
+        locations=[item.find('s:loc',ns).text for item in sitemap]
+        assert set(locations)==public_urls() and len(locations)==len(set(locations))
+        assert not any(part in url for url in locations for part in
+                       ('/_office','/requests','/provider','/sign-in','/company'))
         for url in sitemap:
             loc=url.find('s:loc',ns).text
             suffix='/'+'/'.join(loc.split('/')[4:]) if len(loc.split('/'))>4 else ''

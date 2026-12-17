@@ -9,6 +9,8 @@ from PIL import Image
 from app.estate_web import EstateSettings,create_app
 from app.service_site import validate_service_request
 from app.service_photos import ServiceLeadStore,sanitise_photo,deliver_service_request,MAX_PHOTO_BYTES
+from site_contract import public_urls
+from xml.etree import ElementTree as ET
 
 
 def image_bytes():
@@ -45,7 +47,8 @@ async def test_four_routes_private_photo_idempotency_and_validation(tmp_path):
                 assert ('value="partner"' if suffix else 'value="client"') in text
                 assert '<script type="application/ld+json">' in text
                 assert (await client.get(route+'/',allow_redirects=False)).status==308
-        sitemap=await (await client.get('/sitemap.xml')).text();assert sitemap.count('<loc>')==42
+        sitemap=ET.fromstring(await (await client.get('/sitemap.xml')).text())
+        assert {item.find('{http://www.sitemaps.org/schemas/sitemap/0.9}loc').text for item in sitemap} == public_urls()
         body=request_data();first=await client.post('/api/service-requests-with-photo',data=multipart(body));assert first.status==201
         identifier=(await first.json())['id']
         again=await client.post('/api/service-requests-with-photo',data=multipart(body));assert (await again.json())['id']==identifier
