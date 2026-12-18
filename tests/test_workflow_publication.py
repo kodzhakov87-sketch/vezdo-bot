@@ -50,8 +50,10 @@ async def test_reviewed_summary_and_server_side_self_interest_and_assignment(tmp
         current=(await jobs(manager,'admin'))[0]
         action=dict(action='interest',version=current['version'],mutation_id=str(uuid.uuid4()))
         assert (await call(customer,'jobs/'+identifier+'/action?role=provider',action)).status==404
-        for suffix in ('photo','messages','chats'):
+        for suffix in ('photo','messages','threads'):
             assert (await customer.get('/api/workflow/jobs/'+identifier+'/'+suffix+'?role=provider')).status==404
+        assert (await call(customer,'jobs/'+identifier+'/messages?role=provider',dict(
+            provider=own_principal,body='LOCAL self message',mutation_id=str(uuid.uuid4())))).status==404
         # Even a historic self-bid must not let the manager bypass the assignment guard.
         with sqlite3.connect(tmp_path/'leads.db') as db:
             db.execute("INSERT INTO wf_bids VALUES(?,?,'interested','LOCAL old bid')",(identifier,own_principal))
