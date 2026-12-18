@@ -25,6 +25,8 @@ async def jobs(client,role):
 
 async def act(client,role,identifier,name,**values):
     job=next(j for j in await jobs(client,role) if j['id']==identifier)
+    if name=='publish':
+        values={'summary':'Проверенная краткая суть работы','public_city':'Budva','public_timing':job['answers'].get('timing',''),**values}
     body=dict(action=name,version=job['version'],mutation_id=str(uuid.uuid4()),**values)
     response=await call(client,'jobs/'+identifier+'/action?role='+role,body)
     assert response.status==200,await response.text()

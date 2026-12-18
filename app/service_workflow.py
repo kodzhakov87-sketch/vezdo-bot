@@ -104,6 +104,11 @@ class WorkflowStore:
                 db.execute("ALTER TABLE wf_jobs ADD COLUMN resume_phase TEXT NOT NULL DEFAULT ''")
             if 'provider_approved' not in columns:
                 db.execute('ALTER TABLE wf_jobs ADD COLUMN provider_approved INTEGER NOT NULL DEFAULT 0')
+            for column in ('public_summary','public_city','public_timing'):
+                if column not in columns:
+                    db.execute('ALTER TABLE wf_jobs ADD COLUMN '+column+" TEXT NOT NULL DEFAULT ''")
+            if 'publication_version' not in columns:
+                db.execute('ALTER TABLE wf_jobs ADD COLUMN publication_version INTEGER NOT NULL DEFAULT 0')
             columns={row[1] for row in db.execute('PRAGMA table_info(wf_email_accounts)')}
             if 'user_id' not in columns:
                 db.execute('ALTER TABLE wf_email_accounts ADD COLUMN user_id INTEGER')
@@ -143,11 +148,24 @@ class WorkflowStore:
             row = db.execute('SELECT * FROM wf_providers WHERE principal=?', (principal,)).fetchone()
         return dict(row) if row else None
 
+    def provider_owns(self, db, principal, lead_id):
+        identity=db.execute('SELECT telegram_id FROM wf_identities WHERE principal=?',(principal,)).fetchone()
+        if not identity:
+            return False
+        if db.execute('SELECT 1 FROM portal_owners WHERE lead_id=? AND telegram_id=?',(lead_id,identity[0])).fetchone():
+            return True
+        # Canonical customer links also protect identities explicitly joined in a later release.
+        return db.execute('''SELECT 1 FROM customer_sources s JOIN customer_links l ON l.customer=s.customer
+            WHERE s.kind='service' AND s.source_id=? AND l.identity=?''',
+            (lead_id,'u:'+str(identity[0]))).fetchone() is not None
+
     def visible(self, db, session, lead_id, role, principal):
         if role == 'admin':
             return True
         if role == 'client':
             return self.owns(db, session, lead_id)
+        if self.owns(db,session,lead_id) or self.provider_owns(db,principal,lead_id):
+            return False
         profile = db.execute('SELECT profile,state FROM wf_providers WHERE principal=?', (principal,)).fetchone()
         if not profile or profile['state'] != 'approved':
             return False
@@ -156,7 +174,10 @@ class WorkflowStore:
             return False
         if row['provider'] == principal:
             return True
-        return bool(row['published'] and not row['provider'] and json.loads(row['payload'])['category'] in json.loads(profile['profile'])['categories'])
+        payload=json.loads(row['payload']);provider=json.loads(profile['profile'])
+        return bool(row['published'] and row['public_summary'] and not row['provider']
+                    and payload['category'] in provider['categories']
+                    and payload.get('country',DEFAULT_COUNTRY)==provider.get('country',DEFAULT_COUNTRY))
 
     def jobs(self, session, role, principal):
         with self.leads.connect() as db:
@@ -181,8 +202,9 @@ class WorkflowStore:
                      photo_approved=0, provider=None, amount=None, rate=None, fee=None, terms='', quote_version=0, client_approved=0, released=0)
                 answers = dict(payload['answers'])
                 if role == 'provider' and not (job['released'] and job['provider'] == principal):
-                    answers.pop('contact', None)
-                    answers = {k: redact(v) for k, v in answers.items()}
+                    # Unreviewed free text may contain names/addresses that regex cannot recognize.
+                    answers = {k:redact(job.get(source,'')) for k,source in (
+                        ('city','public_city'),('timing','public_timing'),('message','public_summary'))}
                 job.update(id=row['id'], created_at=row['created_at'], category=payload['category'], country=payload.get('country',DEFAULT_COUNTRY), answers=answers,
                            photo=bool(payload.get('attachment')) and (role != 'provider' or bool(job['photo_approved'])))
                 if role in {'admin','client'}:job['customer_number']=self.leads.portal.customers.for_source(db,'service',row['id'])
@@ -203,6 +225,9 @@ class WorkflowStore:
                 if role == 'provider' and not job.get('released'):
                     job['terms'] = redact(job.get('terms',''))
                 job['events'] = [dict(x) for x in db.execute('SELECT action,body,created_at FROM wf_events WHERE lead_id=? ORDER BY id', (row['id'],))]
+                if role=='provider' and not job.get('released'):
+                    for event in job['events']:
+                        event['body']=''
                 threads = []
                 for bid in db.execute('SELECT b.principal,p.profile FROM wf_bids b JOIN wf_providers p ON p.principal=b.principal WHERE lead_id=?', (row['id'],)):
                     if role == 'provider' and bid['principal'] != principal:
@@ -244,6 +269,16 @@ class WorkflowStore:
                         raise ValueError('cannot_publish')
                     if value.get('reviewed') is not True:
                         raise ValueError('review_required')
+                    summary=text(value.get('summary'),700)
+                    city=text(value.get('public_city'),100)
+                    timing=text(value.get('public_timing',''),160,False)
+                    if len(summary)<10:
+                        raise ValueError('summary_too_short')
+                    if CONTACT.search(summary+'\n'+city+'\n'+timing):
+                        raise ValueError('contact_not_allowed')
+                    if not job['published'] or (summary,city,timing)!=(job['public_summary'],job['public_city'],job['public_timing']):
+                        job['publication_version']+=1
+                    job.update(public_summary=summary,public_city=city,public_timing=timing)
                     job['published'] = 1
                     job['photo_approved'] = int(value.get('photo_approved') is True)
                     job['phase'] = 'searching'
@@ -251,6 +286,8 @@ class WorkflowStore:
                     if job['released'] or job['phase'] in {'completed','cancelled'}:
                         raise ValueError('quote_locked')
                     provider = text(value.get('provider'), 100)
+                    if self.provider_owns(db,provider,lead_id):
+                        raise ValueError('cannot_assign_owner')
                     bid = db.execute("SELECT 1 FROM wf_bids b JOIN wf_providers p ON p.principal=b.principal WHERE b.lead_id=? AND b.principal=? AND b.state='interested' AND p.state='approved'", (lead_id,provider)).fetchone()
                     if not bid:
                         raise ValueError('provider_must_accept')
