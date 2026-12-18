@@ -7,6 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app.service_pages import SERVICE_PAGES,PAGE_LANGUAGES,HTML_LANGUAGES,HREFLANGS
 from app.service_site import CATEGORIES
 from app.site_config import DEFAULT_COUNTRY, country, country_copy
+from app.site_shell import apply_shell
 ROOT=Path(__file__).resolve().parents[1]/'app/web/redesign'
 ME=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
 VERSION='20261205-accounts'
@@ -85,7 +86,13 @@ def assets(s,lang):
  s=s.replace('</head>','<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vezdom.com/assets/og-vezdom-20261203.png"></head>',1)
  return market_metadata(s.replace('<script defer src="/assets/ui.js','<script defer src="/assets/header.js?v='+VERSION+'"></script><script defer src="/assets/me-ui.js?v='+VERSION+'"></script><script defer src="/assets/motion.js?v='+VERSION+'"></script><script defer src="/assets/ui.js',1),lang)
 def faq_from(s):return [(re.sub('<[^>]+>','',q),re.sub('<[^>]+>','',a)) for q,a in re.findall(r'<details><summary[^>]*>(.*?)</summary><p>(.*?)</p></details>',s,re.S)]
-def write(path,text):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8')
+def write(path,text):
+ if path.suffix=='.html':
+  parts=path.relative_to(ROOT).parts
+  text=apply_shell(text,parts[0],'/'+ '/'.join(parts[:-1]))
+  before,separator,after=text.partition('</head>')
+  text=re.sub(r'\n[ \t]*\n+', '\n',before)+separator+after
+ path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8')
 core={}
 for suffix in ['', '/partners']:
  for lang in ['ru','en']:
@@ -93,7 +100,12 @@ for suffix in ['', '/partners']:
   for page in SERVICE_PAGES:
    s=re.sub(r'<a class="tile" href="[^"]*" data-category="'+page['category']+'"',lambda _:'<a class="tile" href="/'+lang+'/services/'+page['slug']+'" data-category="'+page['category']+'"',s)
   core[(lang,suffix)]=s;write(p,s)
- parser=Localise();parser.feed(core[('en',suffix)]);s=''.join(parser.out)
+ source=core[('en',suffix)]
+ source=re.sub(r'<header\b[^>]*>.*?</header>','<header></header>',source,flags=re.S)
+ source=re.sub(r'<footer\b[^>]*>.*?</footer>','<footer></footer>',source,flags=re.S)
+ source=re.sub(r'<aside class="cookies"[^>]*>.*?</aside>','',source,flags=re.S)
+ source=re.sub(r'<dialog\b[^>]*id="privacy"[^>]*>.*?</dialog>','<dialog id="privacy"></dialog>',source,flags=re.S)
+ parser=Localise();parser.feed(source);s=''.join(parser.out)
  s=s.replace('data-language="en"','data-language="me"').replace('href="/en','href="/me')
  title='Postanite partner VEZDOM-a u Crnoj Gori' if suffix else 'Pronalaženje stručnjaka i usluga u Crnoj Gori | VEZDOM'
  desc='Ponudite usluge klijentima VEZDOM-a. Navedite oblast i gradove rada. Sa menadžerom dogovorite proviziju i prosljeđivanje zahtjeva.' if suffix else 'VEZDOM je servis za pronalaženje stručnjaka u Crnoj Gori. Pošaljite besplatan zahtjev i sa menadžerom razjasnite zadatak, ponudu i uslove.'

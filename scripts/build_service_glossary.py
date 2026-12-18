@@ -19,6 +19,7 @@ def build():
         raise ValueError('incomplete_glossary')
     (ROOT / 'app/terms.json').write_text(json.dumps(terms, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     config = json.loads((ROOT / 'app/site_config.json').read_text(encoding='utf-8'))
+    config['shell'] = json.loads((ROOT / 'app/shell_copy.json').read_text(encoding='utf-8'))
     (ROOT / 'app/web/redesign/assets/site-config.js').write_text(
         'window.VezdomConfig='+json.dumps({**config, 'terms':terms}, ensure_ascii=False, separators=(',', ':'))+';\n', encoding='utf-8')
     return terms

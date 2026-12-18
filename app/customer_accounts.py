@@ -193,7 +193,10 @@ def register_customers(app,leads,settings,workflow,rentals):
     async def page(request):
         if not workflow.manager(request):raise web.HTTPNotFound()
         doc=(Path(__file__).parent/'web/redesign/customers.html').read_text(encoding='utf-8')
-        return web.Response(text=doc,content_type='text/html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow,noarchive'})
+        from app.site_shell import apply_shell
+        language=request.query.get('lang','ru')
+        if language not in {'ru','en','me'}:raise web.HTTPNotFound()
+        return web.Response(text=apply_shell(doc,language,request.path),content_type='text/html',headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex,nofollow,noarchive'})
 
     app.router.add_get('/api/customer/profile',profile)
     app.router.add_post('/api/customer/profile',save)

@@ -58,13 +58,16 @@ def document(language, title, body, links, private=True):
     e = html.escape
     langs = ''.join(f'<a href="{e(href, quote=True)}" lang="{lang}"' + (' aria-current="page"' if language == lang else '') + f'>{e(LANGUAGES[lang]["name"])}</a>' for lang, href in links.items())
     # S05 replaces this minimal shell for every module; auth remains a body renderer.
-    return f'''<!doctype html><html lang="{LANGUAGES[language]['html']}"><head><meta charset="utf-8">
+    source=f'''<!doctype html><html lang="{LANGUAGES[language]['html']}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="{'noindex,nofollow,noarchive' if private else 'index,follow'}">
 <meta name="theme-color" content="#faf8f2"><title>{e(title)} · VEZDOM</title><link rel="icon" href="/assets/favicon.svg">
 <link rel="stylesheet" href="/assets/fonts.css"><link rel="stylesheet" href="/assets/design.css"><link rel="stylesheet" href="/assets/account-entry.css">
 <script defer src="/assets/auth.js?v=20261218-auth"></script><script defer src="/assets/account-entry.js?v=20261218-auth"></script></head>
 <body data-language="{language}"><header><div class="wrap bar"><a class="brand" href="/{language}">VEZDO<span>M</span></a><nav class="langs" aria-label="Language">{langs}</nav></div></header>
 <main class="wrap account-entry" id="main"><a href="/{language}">{e(COPY[language]['home'])}</a><h1>{e(title)}</h1>{body}</main></body></html>'''
+    from app.site_shell import apply_shell
+    path=route('sign_in' if private else 'privacy',language)
+    return apply_shell(source,language,path,links)
 
 
 def register_account_entry(app, runtime):
@@ -142,7 +145,25 @@ def register_account_entry(app, runtime):
         if language not in LANGUAGES:raise web.HTTPNotFound()
         e,copy=html.escape,COPY[language]
         address=country()['email']
+        details={
+            'ru':[
+                ('Заявки и подбор','Исходный текст, контакт и фото сохраняются на сервере и доступны владельцу заявки и менеджеру. Перед публикацией менеджер отдельно проверяет краткую суть, город и срок. Исполнителям не передаются ваши контакты и точный адрес из исходного обращения. Фото показывается только после отдельного разрешения менеджера.'),
+                ('Переписка и согласование','Менеджер видит действия и переписку участников. Сообщения с контактами могут ожидать проверки. В чате отображается подключение менеджера. Передача контактов выбранному исполнителю требует согласования актуальных условий и подтверждения менеджера.'),
+                ('Доступ к кабинету','Необходимый cookie доступа действует до 60 дней. После входа сохраняются подтверждённый Telegram ID, имя или подтверждённый email для доступа с других устройств. Код из письма одноразовый и действует 10 минут. Не передавайте коды другим людям. На общем устройстве выходите из аккаунта.'),
+                ('Аналитика и обращения по данным','Необязательная Umami-аналитика на нашем сервере включается только после согласия. В неё не передаются текст заявки, контакты, фото и переписка. Отказ или отзыв согласия прекращает отправку событий. Кабинеты не подключаются к аналитике. Для запроса доступа, исправления или удаления данных свяжитесь с VEZDOM по email или Telegram из контактов сайта.')],
+            'en':[
+                ('Requests and matching','The original text, contact and photo are stored on the server and available to the request owner and manager. Before publication, the manager separately reviews the summary, town and deadline. Providers do not receive contacts or the exact address from the original request. A photo is shown only with separate manager approval.'),
+                ('Conversation and approval','The manager can see participants’ actions and conversations. Messages containing contacts may await review. The chat displays when a manager joins. Sharing contacts with the selected provider requires agreement to the current terms and manager confirmation.'),
+                ('Account access','The necessary access cookie lasts up to 60 days. After sign-in, a verified Telegram ID, name or verified email is stored for access from other devices. Email codes are single-use and valid for 10 minutes. Do not share codes with others. Sign out on shared devices.'),
+                ('Analytics and data enquiries','Optional Umami analytics on our server is enabled only with consent. Request text, contacts, photos and conversations are not sent to analytics. Rejecting or withdrawing consent stops events. Dashboards are excluded from analytics. To request access, correction or deletion, contact VEZDOM using the email or Telegram listed on the site.')],
+            'me':[
+                ('Zahtjevi i pronalaženje izvođača','Izvorni tekst, kontakt i fotografija čuvaju se na serveru i dostupni su vlasniku zahtjeva i menadžeru. Prije objave menadžer posebno provjerava sažetak, grad i rok. Izvođačima se ne prosljeđuju kontakti ni tačna adresa iz izvornog zahtjeva. Fotografija se prikazuje samo uz posebno odobrenje menadžera.'),
+                ('Prepiska i saglasnost','Menadžer ima uvid u radnje i prepisku učesnika. Poruke sa kontaktima mogu čekati provjeru. U razgovoru se prikazuje kada se menadžer uključi. Prosljeđivanje kontakata izabranom izvođaču zahtijeva dogovor o aktuelnim uslovima i potvrdu menadžera.'),
+                ('Pristup nalogu','Neophodni kolačić za pristup važi do 60 dana. Nakon prijave čuvaju se potvrđeni Telegram ID, ime ili potvrđeni email za pristup sa drugih uređaja. Kod iz emaila je jednokratan i važi 10 minuta. Ne dijelite kodove sa drugima. Odjavite se na zajedničkim uređajima.'),
+                ('Analitika i pitanja o podacima','Neobavezna Umami analitika na našem serveru uključuje se samo uz saglasnost. Tekst zahtjeva, kontakti, fotografije i prepiska ne šalju se analitici. Odbijanje ili povlačenje saglasnosti prekida slanje događaja. Nalozi su isključeni iz analitike. Za pristup, ispravku ili brisanje podataka kontaktirajte VEZDOM putem emaila ili Telegrama navedenog na sajtu.')],
+        }
         body=f'<p>{e(copy["policy"])} <a href="mailto:{e(address,quote=True)}">{e(address)}</a>.</p>'
+        body+=''.join(f'<section class="privacy-section"><h2>{e(title)}</h2><p>{e(text)}</p></section>' for title,text in details[language])
         return web.Response(text=document(language,copy['privacy'],body,{lang:route('privacy',lang) for lang in LANGUAGES},private=False),content_type='text/html')
 
     app.router.add_get('/{lang}/sign-in',entry)

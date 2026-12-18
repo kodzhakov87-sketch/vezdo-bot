@@ -30,32 +30,7 @@ document.querySelectorAll('[data-category]').forEach(link => link.addEventListen
   field.category.dispatchEvent(new Event('change'));
   field.message.focus({preventScroll:true});
 }));
-const dock = document.querySelector('.dock');
-const banner = document.querySelector('.cookies');
-let nearForm = false;
-const syncDock = () => { dock.hidden = nearForm || !banner.hidden; };
-if ('IntersectionObserver' in window) {const observer=new IntersectionObserver(([entry]) => {
-  nearForm = entry.isIntersecting; syncDock();
-});observer.observe(form);cleanups.push(()=>observer.disconnect());}
-let choice;
-try {
-  const saved = JSON.parse(localStorage.getItem('vezdom.cookies') || 'null');
-  if (saved?.version === 2 && Date.now() - saved.date < 183 * 86400000) choice = saved.choice;
-} catch {}
-function consentScreen() {
-  banner.hidden = Boolean(choice) || !live;
-  window.vezdomAnalytics?.page({screen:document.body.dataset.screen,slug:document.body.dataset.serviceSlug,service:document.body.dataset.serviceCategory,language:lang,property:'',public:live,consent:choice==='accept'});
-  syncDock();
-}
-function saveChoice(value) {
-  choice = value;
-  try {localStorage.setItem('vezdom.cookies', JSON.stringify({choice,date:Date.now(),version:2}));} catch {}
-  consentScreen();
-}
-document.querySelector('#cookie-accept').onclick = () => saveChoice('accept');
-document.querySelector('#cookie-reject').onclick = () => saveChoice('reject');
-document.querySelector('#cookie-settings').onclick = () => {banner.hidden=false;syncDock();banner.querySelector('button').focus();};
-consentScreen();
+const consentScreen=()=>window.VezdomConsent?.refresh(lang);
 for (const [selector, id] of [['[data-manager]','manager-dialog'],['[data-privacy]','privacy']]) {
   const dialog = document.getElementById(id);
   document.querySelectorAll(selector).forEach(button => button.onclick = () => dialog.showModal());
@@ -119,7 +94,7 @@ form.addEventListener('reset',()=>queueMicrotask(hint));
 if('IntersectionObserver' in window) {
   const seen=new Set();
   const observer=new IntersectionObserver(entries=>{
-    for(const e of entries) if(e.isIntersecting && choice==='accept' && !seen.has(e.target.id)){
+    for(const e of entries) if(e.isIntersecting && window.VezdomConsent?.accepted && !seen.has(e.target.id)){
       seen.add(e.target.id);window.vezdomAnalytics?.event('section_view',{kind:e.target.id});
     }
   },{threshold:.25});

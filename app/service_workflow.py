@@ -638,12 +638,14 @@ class WorkflowRuntime:
         signin=request.path=='/_office/sign-in'
         if office and not signin and not self.manager(request):
             raise web.HTTPNotFound()
-        language=request.match_info.get('lang','ru')
+        language=request.query.get('lang',request.match_info.get('lang','ru')) if office else request.match_info.get('lang','ru')
         if language not in {'ru','en','me'}:
             raise web.HTTPNotFound()
         role='admin-login' if signin else 'admin' if office else 'provider'
         source=(Path(__file__).parent/'web/redesign/workspace.html').read_text(encoding='utf-8')
-        return web.Response(text=source.replace('{{LANG}}',language).replace('{{ROLE}}',role),content_type='text/html')
+        from app.site_shell import apply_shell
+        doc=source.replace('{{LANG}}',language).replace('{{ROLE}}',role)
+        return web.Response(text=apply_shell(doc,language,request.path),content_type='text/html')
 
     async def email_code(self, request):
         return await self.issue_email_code(request, await self.body(request))

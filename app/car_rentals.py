@@ -410,7 +410,7 @@ class RentalRuntime:
             except Exception:break
 
     async def page(self,request):
-        lang=request.match_info.get('lang','ru')
+        lang=request.query.get('lang',request.match_info.get('lang','ru')) if request.path.startswith('/_office/') else request.match_info.get('lang','ru')
         if lang not in LANGS:raise web.HTTPNotFound()
         private=bool(request.match_info.get('office')) or request.path.startswith('/_office/')
         if request.path.startswith('/_office/') and not self.workflow.manager(request):raise web.HTTPNotFound()
@@ -428,7 +428,8 @@ class RentalRuntime:
         values={'LANG':lang,'HTML_LANG':HTML_LANGUAGES[lang],'TITLE':html.escape(title),'ROLE':role,'COMPANY':html.escape(request.match_info.get('company','')),'SEO':'<meta name="robots" content="noindex,nofollow">' if private else '<link rel="canonical" href="https://vezdom.com/'+lang+path+'">'+''.join('<link rel="alternate" hreflang="'+HREFLANGS[l]+'" href="https://vezdom.com/'+l+path+'">' for l in LANGS)}
         for k,v in values.items():template=template.replace('{{'+k+'}}',v)
         template=template.replace('</head>','<meta name="description" content="'+html.escape(description,quote=True)+'"><meta property="og:title" content="'+html.escape(title,quote=True)+'"><meta property="og:description" content="'+html.escape(description,quote=True)+'"><meta property="og:image" content="https://vezdom.com/assets/og-vezdom-20261203.png"></head>')
-        response=web.Response(text=template,content_type='text/html')
+        from app.site_shell import apply_shell
+        response=web.Response(text=apply_shell(template,lang,request.path),content_type='text/html')
         if private:response.headers.update({'X-Robots-Tag':'noindex,nofollow','Cache-Control':'no-store'})
         return response
 

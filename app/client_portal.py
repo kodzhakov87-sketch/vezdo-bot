@@ -373,6 +373,8 @@ def register_portal(app, leads, settings, require_admin, portal, workflow=None):
                            'TITLE': title, 'HOME': labels[2], 'LOADING': labels[3],
                            'MODE': 'manager' if manager else 'client', 'SECTION': 'manager' if manager else 'requests'}.items():
             doc = doc.replace('{{'+key+'}}', html.escape(value, quote=True))
+        from app.site_shell import apply_shell
+        doc=apply_shell(doc,language,request.path)
         return web.Response(text=doc, content_type='text/html', headers={
             'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'X-Robots-Tag': 'noindex, nofollow, noarchive'})
 

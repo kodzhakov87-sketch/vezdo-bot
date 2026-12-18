@@ -2,3 +2,4 @@
 #r-langs{display:flex;gap:6px;margin-left:auto}@media(max-width:600px){.r-header .brand{order:1}.r-header #r-langs{order:2}.r-header nav{order:3;width:100%;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));font-size:.875rem;gap:8px 16px}.r-header nav a{padding-block:4px}}
 
 .r-state.unknown::before{background:#718279}
+.r-photo-controls button{min-width:44px;min-height:44px}

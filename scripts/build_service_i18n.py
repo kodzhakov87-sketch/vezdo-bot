@@ -9,12 +9,13 @@ VOID={'area','base','br','col','embed','hr','img','input','link','meta','param',
 ATTRS={'href','aria-label','aria-current','placeholder','alt','title'}
 class Page(HTMLParser):
  def __init__(self,source):
-  super().__init__(convert_charrefs=True);self.source=source;self.parts=[];self.inside=False;self.stack=[];self.nodes=[]
+  super().__init__(convert_charrefs=True);self.source=source;self.parts=[];self.inside=False;self.stack=[];self.nodes=[];self.shared_depth=0
  def start(self,tag,attrs,closed=False):
   raw=re.sub(r'\sdata-i18n="[^"]*"','',self.get_starttag_text())
   if tag=='body':self.inside=True
+  if tag in {'header','footer'}:self.shared_depth+=1
   if self.inside:
-   index=len(self.nodes);node={'tag':tag,'attrs':dict(attrs),'texts':[]};self.nodes.append(node)
+   index=len(self.nodes);node={'tag':tag,'attrs':dict(attrs),'texts':[],'shared':bool(self.shared_depth)};self.nodes.append(node)
    at=raw.rfind('/>') if closed else raw.rfind('>')
    raw=raw[:at]+f' data-i18n="{index}"'+raw[at:]
    if not closed and tag not in VOID:self.stack.append(index)
@@ -26,6 +27,7 @@ class Page(HTMLParser):
   if self.inside and self.stack:
    node=self.nodes[self.stack.pop()];assert node['tag']==tag,(node['tag'],tag)
   if tag=='body':self.inside=False
+  if tag in {'header','footer'}:self.shared_depth-=1
  def handle_data(self,data):
   # Preserve source bytes for text; HTMLParser offsets are unnecessary for translations.
   from html import escape
@@ -56,6 +58,7 @@ def build():
   me=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
   catalog={lang:{'entries':{},'head':page.metadata(),'messages':[pair[0] if lang=='ru' else pair[1] if lang=='en' else me[pair[1]] for pair in messages]} for lang,(_,page) in pages.items()}
   for index,a in enumerate(ru.nodes):
+   if a.get('shared') or 'data-shell-label' in a['attrs']:continue
    nodes={lang:page.nodes[index] for lang,(_,page) in pages.items()}
    for lang,b in nodes.items():
     assert a['tag']==b['tag'],(name,index,lang,a['tag'],b['tag'])

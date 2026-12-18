@@ -5,6 +5,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).parent
 CONFIG = json.loads((ROOT / 'site_config.json').read_text(encoding='utf-8'))
+CONFIG['shell'] = json.loads((ROOT / 'shell_copy.json').read_text(encoding='utf-8'))
 LANGUAGES = CONFIG['languages']
 DEFAULT_COUNTRY = CONFIG['default_country']
 TERMS = json.loads((ROOT / 'terms.json').read_text(encoding='utf-8'))
