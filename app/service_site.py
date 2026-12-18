@@ -4,6 +4,7 @@ import html
 import json
 import re
 from pathlib import Path
+from app.site_config import DEFAULT_COUNTRY, country, country_copy
 
 CATEGORIES = {
     'home': ('Дом и ремонт', 'Home & repairs', 'Сантехник, электрик, сборка мебели, ремонт квартиры или дома.', 'Plumbing, electrics, furniture assembly and home renovations.'),
@@ -25,6 +26,8 @@ def validate_service_request(value: dict) -> dict:
     if not isinstance(value, dict) or value.get('website'):
         raise ValueError('Invalid request')
     language=value.get('language','ru')
+    country_code=value.get('country',DEFAULT_COUNTRY)
+    country(country_code)
     category=value.get('category')
     role=value.get('role','client')
     if language not in {'ru','en','me'} or category not in CATEGORIES or role not in {'client','partner'} or value.get('consent') is not True:
@@ -50,11 +53,12 @@ def validate_service_request(value: dict) -> dict:
         text=attribution.get(key,'')
         if not isinstance(text,str) or len(text)>150:raise ValueError('Invalid source')
         if text:source[key]=text
-    return {'kind':'service','service':'custom','platform':'services','language':language,'category':category,'role':role,'answers':fields,'consent':True,'attribution':source}
+    return {'kind':'service','service':'custom','platform':'services','language':language,'country':country_code,'category':category,'role':role,'answers':fields,'consent':True,'attribution':source}
 
 
 def notification_messages(identifier: str, value: dict) -> list[str]:
     lines=['<b>'+('ТЕСТ · ' if value.get('test') else '')+'VEZDOM · '+('Партнёрство' if value['role']=='partner' else CATEGORIES[value['category']][0])+'</b>', 'Заявка <code>'+html.escape(identifier)+'</code>', 'Язык: '+value['language'].upper()]
+    lines.append('Страна: '+html.escape(country_copy('ru',value.get('country',DEFAULT_COUNTRY))['name']))
     if value['role']=='partner':lines.append('<b>Направление:</b> '+html.escape(CATEGORIES[value['category']][0]))
     labels={'name':'Имя','contact':'Контакт','city':'Город','message':'Задача','timing':'Когда нужно','budget':'Бюджет','details':'Уточнения','payment':'Предпочтительная оплата'}
     for key,text in value['answers'].items():

@@ -13,6 +13,7 @@ from pathlib import Path
 from aiohttp import web
 from app.estate import validate_telegram_data
 from app.customer_accounts import CustomerStore
+from app.site_config import DEFAULT_COUNTRY
 
 COOKIE = '__Host-vezdom_client'
 LOCAL_COOKIE = 'vezdom_client_local'
@@ -158,7 +159,7 @@ class PortalStore:
                     events = [dict(version=0, status='received', note='', created_at=row['created_at'])]
                 item = dict(id=row['id'], created_at=row['created_at'], status=row['status'] or 'received',
                             version=row['version'] or 0, category=data['category'], role=data['role'],
-                            city=data['answers']['city'], message=data['answers']['message'],
+                            city=data['answers']['city'], message=data['answers']['message'], country=data.get('country',DEFAULT_COUNTRY),
                             events=events, photo=bool(data.get('attachment')))
                 if manager:
                     item['answers'] = data['answers']

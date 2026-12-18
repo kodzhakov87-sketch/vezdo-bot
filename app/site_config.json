@@ -1,0 +1,30 @@
+{
+  "default_country": "ME",
+  "languages": {
+    "ru": {"name": "Русский", "html": "ru", "hreflang": "ru", "format": "ru"},
+    "en": {"name": "English", "html": "en", "hreflang": "en", "format": "en"},
+    "me": {"name": "Crnogorski", "html": "cnr-Latn", "hreflang": "sr-ME", "format": "sr-Latn-ME"}
+  },
+  "routes": {
+    "home": "/{lang}", "partners": "/{lang}/partners", "service": "/{lang}/services/{slug}",
+    "customer": "/{lang}/requests", "provider": "/{lang}/provider", "profile": "/{lang}/provider/profile",
+    "sign_in": "/{lang}/sign-in", "privacy": "/{lang}/privacy",
+    "rentals": "/{lang}/car-rental", "rental_company": "/{lang}/car-rental/company",
+    "rental_provider": "/{lang}/car-rental/providers/{company}",
+    "office": "/_office", "office_sign_in": "/_office/sign-in", "customers": "/_office/customers",
+    "office_rentals": "/_office/rentals"
+  },
+  "countries": {
+    "ME": {
+      "schema_name": "Montenegro", "time_zone": "Europe/Podgorica",
+      "phone": "+38268414264", "phone_display": "+382 68 414 264", "email": "info@vezdom.com",
+      "whatsapp": "https://wa.me/38268414264", "telegram": "https://t.me/kodzha555",
+      "instagram": "https://www.instagram.com/vezdo.m/",
+      "translations": {
+        "ru": {"name": "Черногория", "in": "в Черногории", "address": "4. Proleterske bb, Будва", "city_example": "Например, Будва, Бечичи", "og_alt": "VEZDOM — подбор исполнителей и услуг в Черногории", "country_label": "Страна", "language_label": "Язык", "service_label": "Подбор исполнителя"},
+        "en": {"name": "Montenegro", "in": "in Montenegro", "address": "4. Proleterske bb, Budva", "city_example": "For example, Budva, Bečići", "og_alt": "VEZDOM — service providers and services in Montenegro", "country_label": "Country", "language_label": "Language", "service_label": "Provider matching"},
+        "me": {"name": "Crna Gora", "in": "u Crnoj Gori", "address": "4. Proleterske bb, Budva", "city_example": "Na primjer, Budva, Bečići", "og_alt": "VEZDOM — pronalaženje izvođača i usluga u Crnoj Gori", "country_label": "Zemlja", "language_label": "Jezik", "service_label": "Pronalaženje izvođača"}
+      }
+    }
+  }
+}

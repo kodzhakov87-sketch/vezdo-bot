@@ -6,9 +6,18 @@ import sys,re,json,ast
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app.service_pages import SERVICE_PAGES,PAGE_LANGUAGES,HTML_LANGUAGES,HREFLANGS
 from app.service_site import CATEGORIES
+from app.site_config import DEFAULT_COUNTRY, country, country_copy
 ROOT=Path(__file__).resolve().parents[1]/'app/web/redesign'
 ME=json.loads((ROOT/'me-translations.json').read_text(encoding='utf-8'))
 VERSION='20261205-accounts'
+
+def market_metadata(s,lang):
+ copy=country_copy(lang)
+ s=re.sub(r'<meta property="og:image:alt" content="[^"]*">',lambda _:'<meta property="og:image:alt" content="'+escape(copy['og_alt'],quote=True)+'">',s)
+ def city(match):
+  tag=match[0]
+  return re.sub(r'placeholder="[^"]*"',lambda _:'placeholder="'+escape(copy['city_example'],quote=True)+'"',tag)
+ return re.sub(r'<input\b[^>]*name="city"[^>]*>',city,s)
 def clean(s):
  s=re.sub(r'\sdata-i18n="[^"]*"','',s)
  for tag in ['section','div','p','span','a']:
@@ -51,13 +60,17 @@ def head(s,lang,suffix,title,description,faq,service=None):
   s=re.sub(r'<meta '+selector+r' content="[^"]*">',lambda _:'<meta '+selector+' content="'+escape(value,quote=True)+'">',s,count=1)
  s=re.sub(r'<link rel="canonical" href="[^"]*">','<link rel="canonical" href="'+url+'">',s,count=1)
  s=re.sub(r'<meta property="og:image:alt" content="[^"]*">','<meta property="og:image:alt" content="VEZDOM — services and specialists in Montenegro">',s,count=1)
- graph=[{'@type':'Organization','@id':'https://vezdom.com/#organization','name':'VEZDOM','url':'https://vezdom.com','telephone':'+38268414264','email':'info@vezdom.com'},{'@type':'FAQPage','inLanguage':HTML_LANGUAGES[lang],'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in faq]}]
+ graph=[{'@type':'Organization','@id':'https://vezdom.com/#organization','name':'VEZDOM','url':'https://vezdom.com','telephone':country()['phone'],'email':country()['email']},{'@type':'FAQPage','inLanguage':HTML_LANGUAGES[lang],'mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in faq]}]
  if service:
-  graph += [{'@type':'Service','name':service,'serviceType':{'ru':'Подбор исполнителя','en':'Provider matching','me':'Pronalaženje izvođača'}[lang],'areaServed':{'@type':'Country','name':'Montenegro'},'provider':{'@id':'https://vezdom.com/#organization'},'url':url},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':{'ru':'Главная','en':'Home','me':'Početna'}[lang],'item':'https://vezdom.com/'+lang},{'@type':'ListItem','position':2,'name':service,'item':url}]}]
+  graph += [{'@type':'Service','name':service,'serviceType':{'ru':'Подбор исполнителя','en':'Provider matching','me':'Pronalaženje izvođača'}[lang],'areaServed':{'@type':'Country','name':country()['schema_name']},'provider':{'@id':'https://vezdom.com/#organization'},'url':url},{'@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':{'ru':'Главная','en':'Home','me':'Početna'}[lang],'item':'https://vezdom.com/'+lang},{'@type':'ListItem','position':2,'name':service,'item':url}]}]
  data=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False).replace('</','<\\/')
  s=re.sub(r'<script type="application/ld\+json">.*?</script>',lambda _:'<script type="application/ld+json">'+data+'</script>',s,count=1,flags=re.S)
- return language_links(s,lang,suffix)
-def assets(s):
+ return market_metadata(language_links(s,lang,suffix),lang)
+def assets(s,lang):
+ s=re.sub(r'<input\b[^>]*name="country"[^>]*>','',s)
+ s=re.sub(r'(<form\b[^>]*id="request-form"[^>]*>)',lambda m:m[1]+'<input type="hidden" name="country" value="'+DEFAULT_COUNTRY+'">',s,count=1)
+ s=re.sub(r'<script defer src="/assets/site-config\.js[^\"]*"></script>','',s)
+ s=re.sub(r'(<script\b)',lambda m:'<script defer src="/assets/site-config.js?v='+VERSION+'"></script>'+m[1],s,count=1)
  s=re.sub(r'<link rel="stylesheet" href="/assets/customer-accounts\.css[^"]*">','',s)
  s=s.replace('</head>','<link rel="stylesheet" href="/assets/customer-accounts.css?v='+VERSION+'"></head>',1)
  s=re.sub(r'<script defer src="/assets/motion\.js[^\"]*"></script>','',s)
@@ -70,13 +83,13 @@ def assets(s):
  s=re.sub(r'<meta property="og:image:alt" content="[^"]*">','<meta property="og:image:alt" content="VEZDOM — services and specialists in Montenegro">',s)
  s=re.sub(r'<meta (?:property|name)="(?:og:image:(?:width|height|type)|twitter:[^"]+)"[^>]*>','',s)
  s=s.replace('</head>','<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vezdom.com/assets/og-vezdom-20261203.png"></head>',1)
- return s.replace('<script defer src="/assets/ui.js','<script defer src="/assets/header.js?v='+VERSION+'"></script><script defer src="/assets/me-ui.js?v='+VERSION+'"></script><script defer src="/assets/motion.js?v='+VERSION+'"></script><script defer src="/assets/ui.js',1)
+ return market_metadata(s.replace('<script defer src="/assets/ui.js','<script defer src="/assets/header.js?v='+VERSION+'"></script><script defer src="/assets/me-ui.js?v='+VERSION+'"></script><script defer src="/assets/motion.js?v='+VERSION+'"></script><script defer src="/assets/ui.js',1),lang)
 def faq_from(s):return [(re.sub('<[^>]+>','',q),re.sub('<[^>]+>','',a)) for q,a in re.findall(r'<details><summary[^>]*>(.*?)</summary><p>(.*?)</p></details>',s,re.S)]
 def write(path,text):path.parent.mkdir(parents=True,exist_ok=True);path.write_text(text,encoding='utf-8')
 core={}
 for suffix in ['', '/partners']:
  for lang in ['ru','en']:
-  p=ROOT/(lang+suffix)/'index.html';s=clean(p.read_text(encoding='utf-8'));s=language_links(s,lang,suffix);s=assets(s)
+  p=ROOT/(lang+suffix)/'index.html';s=clean(p.read_text(encoding='utf-8'));s=language_links(s,lang,suffix);s=assets(s,lang)
   for page in SERVICE_PAGES:
    s=re.sub(r'<a class="tile" href="[^"]*" data-category="'+page['category']+'"',lambda _:'<a class="tile" href="/'+lang+'/services/'+page['slug']+'" data-category="'+page['category']+'"',s)
   core[(lang,suffix)]=s;write(p,s)

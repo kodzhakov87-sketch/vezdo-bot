@@ -19,6 +19,7 @@ from aiohttp import web
 
 from app.client_portal import COOKIE, LOCAL_COOKIE, digest
 from app.service_site import CATEGORIES
+from app.site_config import DEFAULT_COUNTRY
 
 CONTACT = re.compile(r'https?://\S+|www\.\S+|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}|@[A-Za-z0-9_]{4,}|(?:\+?\d[\d ()\-]{5,}\d)|(?:t\.me|wa\.me|telegram\.me)/\S+', re.I)
 
@@ -182,7 +183,7 @@ class WorkflowStore:
                 if role == 'provider' and not (job['released'] and job['provider'] == principal):
                     answers.pop('contact', None)
                     answers = {k: redact(v) for k, v in answers.items()}
-                job.update(id=row['id'], created_at=row['created_at'], category=payload['category'], answers=answers,
+                job.update(id=row['id'], created_at=row['created_at'], category=payload['category'], country=payload.get('country',DEFAULT_COUNTRY), answers=answers,
                            photo=bool(payload.get('attachment')) and (role != 'provider' or bool(job['photo_approved'])))
                 if role in {'admin','client'}:job['customer_number']=self.leads.portal.customers.for_source(db,'service',row['id'])
                 if role == 'provider':

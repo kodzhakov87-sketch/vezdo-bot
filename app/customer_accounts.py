@@ -8,6 +8,7 @@ import json
 import time
 from pathlib import Path
 from aiohttp import web
+from app.site_config import DEFAULT_COUNTRY
 
 
 class CustomerStore:
@@ -110,7 +111,7 @@ class CustomerStore:
                 if s['kind']=='service':
                     r=db.execute('SELECT l.id,l.created_at,l.payload,COALESCE(j.phase,p.status,\'received\') AS status FROM estate_leads l LEFT JOIN wf_jobs j ON j.lead_id=l.id LEFT JOIN portal_states p ON p.lead_id=l.id WHERE l.id=?',(s['source_id'],)).fetchone()
                     if r:
-                        entry=dict(r);entry['request']=json.loads(entry.pop('payload'));services.append(entry)
+                        entry=dict(r);entry['request']=json.loads(entry.pop('payload'));entry['request'].setdefault('country',DEFAULT_COUNTRY);services.append(entry)
                         contact=entry['request'].get('answers',{}).get('contact')
                         if contact:contacts.add(contact)
                 else:

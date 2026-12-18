@@ -76,9 +76,17 @@ class ServiceLeadStore(LeadStore):
         digest=hashlib.sha256(encoded.encode()).hexdigest()
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
-            prior=db.execute('SELECT id,payload_hash FROM estate_leads WHERE request_key=?',(key,)).fetchone()
+            prior=db.execute('SELECT id,payload_hash,payload FROM estate_leads WHERE request_key=?',(key,)).fetchone()
             if prior:
-                if prior['payload_hash']!=digest:raise ValueError('Request identifier already used')
+                prior_hash=prior['payload_hash']
+                # Replays from before the country field was added must keep their receipt.
+                if payload.get('platform')=='services' and prior_hash!=digest:
+                    from app.site_config import DEFAULT_COUNTRY
+                    previous=json.loads(prior['payload'])
+                    if 'country' not in previous:
+                        previous['country']=DEFAULT_COUNTRY
+                        prior_hash=hashlib.sha256(json.dumps(previous,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+                if prior_hash!=digest:raise ValueError('Request identifier already used')
                 return prior['id']
             identifier=uuid.uuid4().hex[:12].upper();now=int(time.time())
             db.execute('INSERT INTO estate_leads(id,request_key,payload_hash,created_at,payload) VALUES(?,?,?,?,?)',(identifier,key,digest,now,encoded))
