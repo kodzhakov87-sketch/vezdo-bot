@@ -451,7 +451,7 @@ class WorkflowRuntime:
         principal = self.store.principal(user)
         profile = self.store.provider(principal)
         return web.json_response({'signed':bool(user and user['telegram_id'] is not None),
-            'identity':principal, 'name':user['display_name'] if user and user['telegram_id'] is not None else '',
+            'identity':principal, 'name':self.portal.display_name(user),
             'manager':self.manager(request), 'provider':{'state':profile['state'],'profile':json.loads(profile['profile'])} if profile else None,
             'email_available':bool(self.settings.estate_smtp_host and self.settings.estate_smtp_from),
             'demo':self.settings.estate_demo})
@@ -646,11 +646,14 @@ class WorkflowRuntime:
         return web.Response(text=source.replace('{{LANG}}',language).replace('{{ROLE}}',role),content_type='text/html')
 
     async def email_code(self, request):
+        return await self.issue_email_code(request, await self.body(request))
+
+    async def issue_email_code(self, request, value):
+        """One delivery operation shared by JSON and guarded HTML forms."""
         import asyncio
         import smtplib
         import ssl
         from email.message import EmailMessage
-        value=await self.body(request)
         self.limit(request,'email_send',5)
         if not self.settings.estate_smtp_host or not self.settings.estate_smtp_from:
             return web.json_response({'error':'email_not_configured'},status=503)
@@ -669,6 +672,7 @@ class WorkflowRuntime:
             old=db.execute('SELECT expires_at FROM wf_email_codes WHERE email=?',(address,)).fetchone()
             if old and old[0]>now+540:
                 raise web.HTTPTooManyRequests(headers={'Retry-After':'60'})
+            db.execute('DELETE FROM wf_email_codes WHERE session_hash=? AND email!=?',(key,address))
             db.execute('INSERT OR REPLACE INTO wf_email_codes VALUES(?,?,?,?,0)',(address,hashed,key,now+600))
         def send():
             message=EmailMessage()
@@ -696,7 +700,9 @@ class WorkflowRuntime:
         return response
 
     async def email_verify(self, request):
-        value=await self.body(request)
+        return await self.verify_email_code(request, await self.body(request))
+
+    async def verify_email_code(self, request, value):
         self.limit(request,'email_verify',20)
         address=text(value.get('email'),180).lower()
         code=text(value.get('code'),6)
@@ -721,7 +727,7 @@ class WorkflowRuntime:
         if not valid:
             raise web.HTTPUnauthorized()
         nonce=self.portal.challenge(token)
-        fresh=self.portal.login(token,nonce,{'id':user_id,'name':address})
+        fresh=self.portal.login(token,nonce,{'id':user_id,'name':address},method='email')
         response=web.json_response({'ok':True})
         response.set_cookie(self.cookie,fresh,max_age=60*86400,secure=not self.settings.estate_demo,httponly=True,samesite='Lax',path='/')
         return response
@@ -746,6 +752,8 @@ class WorkflowRuntime:
 
 def register_workflow(app,leads,settings,require_admin):
     runtime=WorkflowRuntime(leads,settings,require_admin)
+    from app.account_entry import register_account_entry
+    register_account_entry(app, runtime)
 
     @web.middleware
     async def errors(request,handler):

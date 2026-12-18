@@ -122,6 +122,7 @@ async def security_headers(request, handler):
         response = await handler(request)
     except web.HTTPException as exc:
         response = web.Response(status=exc.status, headers=exc.headers, body=exc.body)
+        response.cookies.update(exc.cookies)
     response.headers.update({
         "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
         "Cache-Control": "public, max-age=31536000, immutable" if request.path.startswith("/media/") and response.status == 200 else "no-store" if request.path.startswith("/api/") else "no-cache",
@@ -131,6 +132,7 @@ async def security_headers(request, handler):
     legacy = request.path == "/estate" or bool(re.fullmatch(r"/[^/]+/(?:property|city)/[^/]+", request.path))
     raw_html = request.path.startswith("/static/") and request.path.lower().endswith((".html", ".htm"))
     private = request.path.startswith('/api/customer/') or request.path=='/api/cabinets' or request.path.endswith('/car-rental/company') or request.path.startswith('/_office') or request.path.startswith('/api/workflow/') or bool(re.fullmatch(r'/(ru|en|me)/provider',request.path)) or request.path.startswith('/api/portal/') or request.path.startswith('/api/admin/requests') or bool(re.fullmatch(r'/(ru|en|me)/(requests|manager)',request.path))
+    private = private or bool(re.fullmatch(r'/(ru|en|me)/(sign-in|provider/profile)',request.path))
     if private:
         response.headers.update({'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex, nofollow, noarchive'})
         response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://oauth.telegram.org").replace('frame-src https://www.google.com', 'frame-src https://oauth.telegram.org https://www.google.com')

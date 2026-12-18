@@ -3,11 +3,11 @@
   let lang=document.body.dataset.language;
   const manager=document.body.dataset.mode==='manager',section=manager?'manager':'requests';
   const $=id=>document.getElementById('portal-'+id),states=['received','clarifying','searching','proposal','working','completed','waiting','cancelled'];
-  let dictionary,text,categories,account,nonce,records=[],busy=false,generation=0,firstLoad=true,feedbackKey='',authReady=false,authPending=false,authAttempt=0,authTimer;
+  let dictionary,text,categories,account,records=[],busy=false,generation=0,firstLoad=true,feedbackKey='';
   let workflowUI,rentalUI,customerUI;
   let refreshState='idle';
   function refreshControl(state=refreshState){refreshState=state;const button=$('refresh');button.dataset.state=state;button.disabled=state==='loading';button.setAttribute('aria-busy',String(state==='loading'));button.textContent=text?.[state==='idle'?'refresh':'refresh_'+state]||text?.refresh||'';}
-  const drafts=new Map(),scripts=new Map(),header=window.VezdomHeader?.mount(lang)||{setLanguage(){}};
+  const drafts=new Map(),header=window.VezdomHeader?.mount(lang)||{setLanguage(){}};
   const node=(tag,content,cls)=>{const el=document.createElement(tag);if(content!==undefined)el.textContent=content;if(cls)el.className=cls;return el;};
   function word(tag,key,cls,suffix=''){const el=node(tag,(text[key]||key)+suffix,cls);el.dataset.portalText=key;if(suffix)el.dataset.suffix=suffix;return el;}
   function setWord(el,key){el.dataset.portalText=key;el.textContent=text[key]||key;}
@@ -21,7 +21,7 @@
     const signed=Boolean(account?.authenticated),hasRequests=records.length>0;
     $('identity').textContent=signed?(account.auth_method==='email'?text.signed_email:text.signed)+(account.name?' · '+account.name:''):hasRequests?text.browser_requests:'';
     $('identity').hidden=!signed&&!hasRequests;$('device').textContent=signed?'':hasRequests?text.device:text.signin_help;$('device').hidden=signed;
-    $('login').hidden=signed||!account?.bot_id;$('login').disabled=!authReady||authPending;$('login').setAttribute('aria-busy',String(authPending));
+    $('login').hidden=signed||!account?.bot_id;$('login').disabled=window.VezdomAuth.pending;$('login').setAttribute('aria-busy',String(window.VezdomAuth.pending));
     $('logout').hidden=!signed;$('clear').hidden=signed||!hasRequests;$('manager').hidden=!account?.manager;
     $('refresh').hidden=!hasRequests&&!canManage();$('sync').hidden=!hasRequests;$('filter-label').hidden=!canManage();$('account').classList.toggle('is-signed',signed);
   }
@@ -56,7 +56,7 @@
   }
   async function load(quiet=false,manual=false){
     if(busy)return;busy=true;let expired=false,success=false;const started=Date.now(),own=++generation;refreshControl('loading');$('requests').setAttribute('aria-busy','true');
-    try{const current=await api('/api/portal/session');if(own!==generation)return;if(account?.authenticated&&!current.authenticated){drafts.clear();records=[];authReady=false;expired=true;}account=current;
+    try{const current=await api('/api/portal/session');if(own!==generation)return;if(account?.authenticated&&!current.authenticated){drafts.clear();records=[];expired=true;}account=current;
       if(manager&&!canManage()){records=[];renderRecords();if(!quiet)say('');return;}
       const data=await api(manager?'/api/admin/requests':'/api/portal/requests');if(own!==generation)return;records=data.requests;success=true;renderRecords();if(!quiet)say(account.demo?'demo':'');
     }catch(error){if(own===generation){if(error.status===401||error.status===403){records=[];drafts.clear();renderRecords();}say(error.status===401||error.status===403?'restricted':'error');}}
@@ -85,22 +85,12 @@
   document.addEventListener('click',event=>{const a=event.target.closest('.langs a');if(!a||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;const m=new URL(a.href).pathname.match(/^\/(ru|en|me)\/(requests|manager)$/);if(m&&m[2]===section){event.preventDefault();if(m[1]!==lang)navigateLanguage(m[1]);}});
   window.addEventListener('popstate',event=>{const m=location.pathname.match(/^\/(ru|en|me)\/(requests|manager)$/);if(m&&m[2]===section)navigateLanguage(m[1],false,event.state);});
   history.scrollRestoration='manual';history.replaceState({portal:true,x:scrollX,y:scrollY},'',location.href);
-  async function challenge(){nonce=(await api('/api/portal/challenge',{})).nonce;}
-  function script(src){if(!scripts.has(src))scripts.set(src,new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{scripts.delete(src);reject(Error('script_failed'));};document.head.append(s);}));return scripts.get(src);}
-  async function authenticate(data,attemptNonce){
-    authPending=true;showAccount();
-    try{await api('/api/portal/login',{...data,nonce:attemptNonce});nonce=null;account=await api('/api/portal/session');records=[];drafts.clear();await load();await workflowUI?.refresh();await rentalUI?.refresh();window.dispatchEvent(new Event('vezdom-session-change'));}
-    catch{say('auth_error');await challenge().catch(()=>{});}finally{authPending=false;showAccount();}
-  }
-  window.addEventListener('vezdom-session-change',()=>{load().catch(()=>{});rentalUI?.refresh();});
-  async function prepareLogin(){
-    if(!account.bot_id||account.authenticated)return;authReady=false;showAccount();
-    try{await challenge();await script('https://telegram.org/js/telegram-widget.js?22');authReady=true;showAccount();await script('https://telegram.org/js/telegram-web-app.js');if(window.Telegram?.WebApp?.initData)await authenticate({init_data:window.Telegram.WebApp.initData},nonce);}
-    catch{authReady=false;say('auth_error');showAccount();}
-  }
+  window.addEventListener('vezdom-session-change',()=>{drafts.clear();load().catch(()=>{});rentalUI?.refresh();workflowUI?.refresh();});
+  window.addEventListener('vezdom-auth-state',()=>{if(account)showAccount();});
+  async function prepareLogin(){if(account.authenticated)return;try{await window.VezdomAuth.miniApp();}catch{/* Email and explicit Telegram sign-in remain available. */}}
   async function signOut(){
-    if(!account.authenticated&&!confirm(text.logout_warning))return;customerUI?.clear();++generation;++authAttempt;clearTimeout(authTimer);records=[];drafts.clear();$('requests').replaceChildren();
-    try{await api('/api/portal/logout',{});account=await api('/api/portal/session');authPending=false;renderRecords();say('');await workflowUI?.refresh();await rentalUI?.refresh();await challenge();window.dispatchEvent(new Event('vezdom-session-change'));await prepareLogin();}catch{say('error');}
+    if(!account.authenticated&&!confirm(text.logout_warning))return;customerUI?.clear();++generation;window.VezdomAuth.cancel();records=[];drafts.clear();$('requests').replaceChildren();
+    try{await window.VezdomAuth.logout();account=await api('/api/portal/session');renderRecords();say('');await workflowUI?.refresh();await rentalUI?.refresh();await prepareLogin();}catch{say('error');}
   }
   async function start(){
     try{
@@ -108,18 +98,12 @@
       const all=word('option','all');all.value='';$('filter').append(all);for(const status of states){const o=word('option',status);o.value=status;$('filter').append(o);}
       account=await api('/api/portal/session');applyLanguage(lang);await load();
       $('refresh').onclick=()=>load(false,true);$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
-      $('login').onclick=()=>{
-        if(!authReady||authPending)return;const id=++authAttempt,attemptNonce=nonce;authPending=true;showAccount();say('auth_ready');clearTimeout(authTimer);
-        authTimer=setTimeout(()=>{if(id===authAttempt){++authAttempt;authPending=false;say('auth_timeout');showAccount();}},120000);
-        try{window.Telegram.Login.auth({bot_id:account.bot_id,lang:lang==='ru'?'ru':'en'},user=>{if(id!==authAttempt)return;clearTimeout(authTimer);authPending=false;if(user)authenticate({user},attemptNonce);else{say('auth_cancelled');showAccount();}});}
-        catch{clearTimeout(authTimer);authPending=false;say('auth_block');showAccount();}
-      };
+      $('login').onclick=async()=>{if(window.VezdomAuth.pending)return;say('auth_ready');try{await window.VezdomAuth.telegram(lang);await load();}catch(error){say(error.code==='timeout'?'auth_timeout':error.code==='cancelled'?'auth_cancelled':'auth_error');}};
       if(!manager&&window.VezdomWorkflow){const root=node('section');root.dataset.accountSection='services';$('requests').after(root);try{workflowUI=await window.VezdomWorkflow.mount(root,'client',lang);document.body.classList.add('has-workflow');}catch{root.remove();}}
       if(!manager&&window.VezdomRentalBookings){const rentals=node('section');rentals.dataset.accountSection='rentals';$('requests').after(rentals);try{rentalUI=await window.VezdomRentalBookings.mount(rentals,lang);}catch{rentals.remove();}}
       if(!manager&&window.VezdomCustomerAccount){const overview=node('section');$('intro').after(overview);try{customerUI=await window.VezdomCustomerAccount.mount(overview,lang);}catch{overview.remove();}}
       await prepareLogin();
       setInterval(()=>{if(document.visibilityState==='visible'&&(records.length||account.authenticated)&&(!manager||!drafts.size)&&!$('requests').contains(document.activeElement))load(true);},20000);
-      setInterval(()=>{if(!account.authenticated&&!authPending)challenge().catch(()=>{});},480000);
       window.addEventListener('beforeunload',event=>{if(drafts.size){event.preventDefault();event.returnValue='';}});
     }catch{say(text?'error':'Could not load. Reload the page.');}
   }

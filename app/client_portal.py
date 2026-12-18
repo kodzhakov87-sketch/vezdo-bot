@@ -72,6 +72,23 @@ class PortalStore:
                     expires_at INTEGER NOT NULL);
             ''')
         self.customers=CustomerStore(leads)
+        with leads.connect() as db:
+            if 'auth_method' not in {row['name'] for row in db.execute('PRAGMA table_info(portal_sessions)')}:
+                db.execute("ALTER TABLE portal_sessions ADD COLUMN auth_method TEXT NOT NULL DEFAULT ''")
+
+    @staticmethod
+    def auth_method(session):
+        if not session or session['telegram_id'] is None:
+            return None
+        return session.get('auth_method') or ('email' if session['telegram_id'] < 0 else 'telegram')
+
+    @staticmethod
+    def display_name(session):
+        # Headers must not expose a full verified email as a display name.
+        if not session or session['telegram_id'] is None:
+            return ''
+        name = session.get('display_name', '')
+        return name.split('@', 1)[0][:80] if '@' in name else name[:80]
 
     def session(self, token):
         if not isinstance(token, str) or not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
@@ -109,7 +126,9 @@ class PortalStore:
                        (digest(nonce), digest(token), int(time.time()) + 600))
         return nonce
 
-    def login(self, old_token, nonce, user):
+    def login(self, old_token, nonce, user, method='telegram'):
+        if method not in {'telegram', 'email'}:
+            raise ValueError('invalid_login_method')
         new_token = secrets.token_urlsafe(32)
         old_hash, new_hash = digest(old_token), digest(new_token)
         with self.leads.connect() as db:
@@ -121,8 +140,8 @@ class PortalStore:
             if not challenge or not session:
                 raise ValueError('expired_challenge')
             db.execute('DELETE FROM portal_challenges WHERE session_hash=?', (old_hash,))
-            db.execute('INSERT INTO portal_sessions VALUES(?,?,?,?)',
-                       (new_hash, int(time.time()) + SESSION_SECONDS, user['id'], user.get('name', '')[:100]))
+            db.execute('INSERT INTO portal_sessions(token_hash,expires_at,telegram_id,display_name,auth_method) VALUES(?,?,?,?,?)',
+                       (new_hash, int(time.time()) + SESSION_SECONDS, user['id'], user.get('name', '')[:100], method))
             self.customers.claim(db,old_hash,new_hash,user['id'],session['telegram_id'] is None)
             # Only this browser's anonymous requests can be claimed. A different
             # signed-in person's requests are never moved to the new identity.
@@ -251,9 +270,9 @@ def register_portal(app, leads, settings, require_admin, portal, workflow=None):
         user = current(request)
         admins = {int(x.strip()) for x in settings.admin_ids.split(',') if x.strip()}
         return web.json_response({'authenticated': bool(user and user['telegram_id'] is not None),
-                                  'auth_method': 'email' if user and user['telegram_id'] is not None and user['telegram_id'] < 0 else 'telegram',
+                                  'auth_method': portal.auth_method(user),
                                   'browser_session': bool(user),
-                                  'name': user['display_name'] if user and user['telegram_id'] else '',
+                                  'name': portal.display_name(user),
                                   'manager': workflow.manager(request) if workflow else bool(user and user['telegram_id'] in admins),
                                   'demo': settings.estate_demo,
                                   'bot_id': int(settings.bot_token.get_secret_value().split(':')[0]) if settings.bot_token.get_secret_value() else 0})

@@ -175,7 +175,20 @@ def register_customers(app,leads,settings,workflow,rentals):
     async def roles(request):
         session=workflow.current(request);company=rentals.company(request)
         provider=workflow.store.provider(workflow.store.principal(session)) if session and session['telegram_id'] is not None else None
-        return web.json_response({'client':True,'provider':bool(provider),'company':bool(company),'admin':workflow.manager(request)})
+        allowed={'client':True,'provider':bool(provider),'company':bool(company),'admin':workflow.manager(request)}
+        if request.query.get('version') != '2':
+            return web.json_response(allowed)
+        from app.site_config import route, LANGUAGES
+        language=request.query.get('lang','ru')
+        if language not in LANGUAGES:raise web.HTTPBadRequest()
+        signed=bool(session and session['telegram_id'] is not None)
+        return web.json_response({**allowed,'authenticated':signed,
+            'auth_method':workflow.portal.auth_method(session),
+            'display_name':workflow.portal.display_name(session),
+            'roles':[key for key,value in allowed.items() if value],
+            'provider_state':provider['state'] if provider else None,
+            'destinations':{key:route({'client':'customer','provider':'provider','company':'rental_company','admin':'office'}[key],language) for key,value in allowed.items() if value},
+            'email_available':bool(settings.estate_smtp_host and settings.estate_smtp_from)})
 
     async def page(request):
         if not workflow.manager(request):raise web.HTTPNotFound()
