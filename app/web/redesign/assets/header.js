@@ -10,8 +10,9 @@ window.VezdomHeader={mount(initialLanguage){
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
  const route=(name)=>window.VezdomConfig.routes[name].replace('{lang}',language);
  const path=lang=>location.pathname.endsWith('/sign-in')&&!location.pathname.startsWith('/_office')?bar.querySelector('[data-site-language="'+lang+'"]').getAttribute('href'):location.pathname.startsWith('/_office')?location.pathname+'?lang='+lang:location.pathname.replace(/^\/(ru|en|me)(?=\/|$)/,'/'+lang)+location.hash;
+ function updatePrimary(){const primary=bar.querySelector('[data-shell-primary]'),home=route('home');const provider=location.pathname.endsWith('/partners')||location.pathname.includes('/provider');if(provider){const cabinet=Boolean(meta?.provider)||location.pathname.endsWith('/provider/profile');primary.href=cabinet?route('provider'):meta?.authenticated?route('profile'):route('sign_in')+'?intent=provider';primary.textContent=label(cabinet?'provider':'profile');}else{primary.href=home+'#request';primary.textContent=label('task');}}
  function account(){
-  control.replaceChildren();const signed=meta?.authenticated,service=meta?.admin||meta?.company;const registration=bar.querySelector('[data-menu-register]');if(registration)registration.hidden=Boolean(signed||service);
+  updatePrimary();control.replaceChildren();const signed=meta?.authenticated,service=meta?.admin||meta?.company;const registration=bar.querySelector('[data-menu-register]');if(registration)registration.hidden=Boolean(signed||service);
   if(!signed&&!service){const login=node('a',label('sign_in'),'btn btn-outline');login.href=route('sign_in');login.dataset.shellSignIn='';const register=node('a',label('register'),'account-register');register.href=route('sign_in')+'?intent=register';register.dataset.shellRegister='';control.append(login,register);return;}
   const roles=['client','provider','company','admin'].filter(role=>meta[role]===true&&(role!=='client'||signed));
   if(roles.length===1){const a=node('a',label('account'),'btn btn-outline');a.href=meta.destinations[roles[0]].replace(/^\/(ru|en|me)(?=\/|$)/,'/'+language);control.append(a);}
@@ -30,7 +31,7 @@ window.VezdomHeader={mount(initialLanguage){
   const targets={home,register:route('sign_in')+'?intent=register',services:home+'#services',how:home+'#how',customers:home,providers:route('partners'),requests:route('customer'),privacy:route('privacy')};
   for(const a of document.querySelectorAll('[data-shell-nav],.site-footer [data-shell-label],.site-header a[data-shell-label],.workspace-back')){const key=a.dataset.shellNav||a.dataset.shellLabel;if(targets[key])a.href=targets[key];if(a.dataset.shellNav)a.textContent=label(key);}
   const address=document.querySelector('.site-footer address');if(address)address.textContent=window.VezdomConfig.countries[window.VezdomConfig.default_country].translations[language].address;
-  const primary=bar.querySelector('[data-shell-primary]'),provider=location.pathname.endsWith('/partners')||location.pathname.includes('/provider');primary.href=provider?route('sign_in')+'?intent=provider':home+'#request';primary.textContent=label(provider?'profile':'task');
+
   account();window.VezdomConsent?.refresh(language);
  }
  async function refresh(){try{const response=await fetch('/api/cabinets?version=2&lang='+language,{credentials:'same-origin',cache:'no-store'});if(response.ok){const result=await response.json();if(!closed&&JSON.stringify(meta)!==JSON.stringify(result)){meta=result;account();}}}catch{}}

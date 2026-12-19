@@ -12,13 +12,13 @@ from app.config import Settings
 
 router=Router(name='rentals')
 
-async def forward(settings, payload):
+async def forward(settings, payload, path='/api/rentals/telegram'):
     base=getattr(settings,'estate_public_url','').rstrip('/') or 'https://vezdom.com'
     if urlparse(base).scheme!='https':raise ValueError('not_configured')
     raw=json.dumps(payload,separators=(',',':')).encode();stamp=str(int(time.time()))
     signature=hmac.new(settings.bot_token.get_secret_value().encode(),stamp.encode()+b'.'+raw,hashlib.sha256).hexdigest()
     async with ClientSession(timeout=ClientTimeout(total=15)) as http:
-        async with http.post(base+'/api/rentals/telegram',data=raw,headers={'Content-Type':'application/json','X-Rental-Time':stamp,'X-Rental-Signature':signature}) as response:
+        async with http.post(base+path,data=raw,headers={'Content-Type':'application/json','X-Rental-Time':stamp,'X-Rental-Signature':signature}) as response:
             if response.status!=200:raise ValueError('action_unavailable')
             return (await response.json())['message']
 
@@ -41,3 +41,13 @@ async def rental_action(callback:CallbackQuery,settings:Settings):
         if isinstance(callback.message,Message):await callback.message.edit_reply_markup(reply_markup=None)
     except Exception:
         await callback.answer('Недоступно / Unavailable / Nedostupno',show_alert=True)
+
+
+@router.message(CommandStart(deep_link=True),F.text.regexp(r'^/start(?:@\w+)? notify_'))
+async def provider_notice_link(message:Message,command:CommandObject,settings:Settings):
+    if message.chat.type!='private' or not message.from_user:return
+    try:
+        result=await forward(settings,{'token':command.args.removeprefix('notify_'),'user':message.from_user.id},'/api/workflow/notifications/telegram')
+        await message.answer(result,parse_mode=None)
+    except Exception:
+        await message.answer('Ссылка истекла или открыта другим аккаунтом. / Link expired or opened by another account. / Link je istekao ili je otvoren sa drugog naloga.')

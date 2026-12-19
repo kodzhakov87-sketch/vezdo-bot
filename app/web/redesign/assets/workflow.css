@@ -5,3 +5,7 @@ body[data-workflow-role]{padding-bottom:0}
 body.has-workflow #portal-requests,body.has-workflow #portal-refresh,body.has-workflow #portal-sync{display:none}
 
 body.has-workflow #portal-refresh:before{display:none}
+
+.field-error{color:var(--error);font-size:.85rem}.required-mark{color:var(--error)}.wf-register label>small{font-weight:400}.wf-register>p{margin-bottom:20px}
+
+.wf-notices{margin-block:20px;max-width:760px}.wf-notices>div{padding-block:12px 20px}.wf-notices form{padding:16px;box-shadow:none}.wf-notices .wf-check{margin-top:12px}

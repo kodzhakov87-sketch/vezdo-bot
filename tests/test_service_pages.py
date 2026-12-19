@@ -37,7 +37,8 @@ async def test_all_service_pages_are_crawlable_and_select_the_correct_category(t
                 links = [attrs for tag, attrs in doc.tags if tag == 'link']
                 assert any(a.get('rel') == 'canonical' and a.get('href') == 'https://vezdom.com'+path for a in links)
                 assert {a['hreflang']: a['href'] for a in links if a.get('rel') == 'alternate'} == {
-                    HREFLANGS[lang]: f'https://vezdom.com/{lang}/services/{page["slug"]}' for lang in PAGE_LANGUAGES}
+                    HREFLANGS[lang]: f'https://vezdom.com/{lang}/services/{page["slug"]}' for lang in PAGE_LANGUAGES} | {'x-default': 'https://vezdom.com/en/services/'+page['slug']}
+                assert any(tag=='select' and a.get('name')=='category' and 'disabled' in a for tag,a in doc.tags)
                 selected = [a['value'] for tag, a in doc.tags if tag == 'option' and 'selected' in a]
                 assert selected == [page['category']]
                 body = next(a for tag, a in doc.tags if tag == 'body')

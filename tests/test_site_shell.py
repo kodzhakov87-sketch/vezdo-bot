@@ -55,7 +55,7 @@ async def test_shared_auth_scripts_once_and_no_duplicate_hero_primary(tmp_path):
     async with clients(tmp_path) as (client,*_):
         response=await client.get('/en')
         source=await response.text();nodes=Elements(source).nodes
-        for name in ['site-config','auth','consent','header']:
+        for name in ['site-config','auth','auth-ui','consent','header']:
             assert len([a for tag,a in nodes if tag=='script' and a.get('src','').startswith('/assets/'+name+'.js')])==1
         hero=source.split('<section class="hero',1)[1].split('</section>',1)[0]
         assert 'class="btn" href="#request"' not in hero

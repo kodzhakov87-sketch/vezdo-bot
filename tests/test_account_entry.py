@@ -45,7 +45,7 @@ def test_return_targets_are_local_known_and_not_encoded_redirects():
     assert safe_return(valid,'en')==valid
     for target in ['https://evil.test','//evil.test','/%2fevil.test','/%255cevil.test','/ru/requests?return=https://evil.test','/ru/sign-in','/ru/requests#<script>','/ru/requests\r\nLocation: https://evil.test']:
         assert safe_return(target,'ru')=='/ru/requests'
-    assert safe_return('', 'me','provider')=='/me/provider'
+    assert safe_return('', 'me','provider')=='/me/provider/profile'
 
 
 @pytest.mark.asyncio

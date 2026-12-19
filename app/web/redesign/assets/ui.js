@@ -3,6 +3,17 @@ const cleanups = [];
 const motion=window.VezdomMotion?.mount();cleanups.push(()=>motion?.dispose());
 'use strict';
 const form = document.querySelector('#request-form');
+if(!form && document.body.dataset.screen==='partners'){
+  let language=document.body.dataset.language;
+  const shell=window.VezdomHeader?.mount(language);
+  for(const [key,id] of [['manager','manager-dialog'],['privacy','privacy']]){
+    const dialog=document.getElementById(id);
+    if(!dialog)continue;
+    document.querySelectorAll('[data-'+key+']').forEach(btn=>btn.onclick=()=>dialog.showModal());
+    dialog.querySelector('.dialog-close').onclick=()=>dialog.close();
+  }
+  return {dispose(){shell?.dispose();cleanups.forEach(fn=>fn());},refresh(){},translate(next){language=next;shell?.setLanguage(next);window.VezdomConsent?.refresh(next);}};
+}
 const field = form.elements;
 const statusBox = document.querySelector('#form-status');
 const submit = form.querySelector('[type=submit]');
@@ -51,7 +62,7 @@ function checkFields() {
   field.contact.setCustomValidity(valid?'':tr('Укажите телефон с кодом страны, email или @Telegram.','Enter a phone with country code, an email or @Telegram.'));
   field.message.setCustomValidity(field.message.value.trim().length>=10?'':tr('Опишите задачу хотя бы в 10 символах.','Describe your request in at least 10 characters.'));
   limitPhoto();
-  for (const name of ['name','city']) field[name].setCustomValidity(field[name].value.trim() ? '' : tr('Заполните поле.','Complete this field.'));
+  for (const name of ['city']) field[name].setCustomValidity(field[name].value.trim() ? '' : tr('Заполните поле.','Complete this field.'));
   return [...form.elements].every(el=>!el.willValidate||el.validity.valid);
 }
 form.addEventListener('submit', async e => {
@@ -59,7 +70,7 @@ form.addEventListener('submit', async e => {
   if (busy || !checkFields()) {form.reportValidity();return;}
   if (!live && !local) {feedback('error',tr('Отправка доступна на vezdom.com и в тестовой среде VEZDOM.','Submit on vezdom.com or in the VEZDOM test environment.'));return;}
   const body = Object.fromEntries(new FormData(form));
-  body.language=lang; body.consent=field.consent.checked; body.attribution={};
+  body.category=field.category.value;body.page_context=document.body.dataset.serviceSlug||'home';body.language=lang; body.consent=field.consent.checked; body.attribution={};
   const params=new URLSearchParams(location.search);
   for(const key of ['utm_source','utm_medium','utm_campaign','utm_content']) if(params.has(key)) body.attribution[key]=params.get(key).slice(0,150);
   const file = photoEnabled && photo.files[0];
@@ -87,7 +98,7 @@ form.addEventListener('submit', async e => {
 const taskPrompts={"ru": {"home": "Что нужно отремонтировать или собрать? Опишите неисправность, объём работ и желаемый результат.", "climate": "Укажите тип и модель техники, количество кондиционеров и что нужно: чистка, установка или ремонт.", "cleaning": "Что нужно убрать или почистить? Укажите площадь, количество комнат или предметов мебели и состояние.", "documents": "С каким документом нужна помощь? Укажите страну подачи, вашу ситуацию и желаемый срок. Паспортные данные не отправляйте.", "rental": "Какое жильё ищете? Укажите даты, срок аренды, число жильцов, район и бюджет.", "auto": "Укажите марку, модель и год автомобиля, неисправность или нужную услугу.", "car-sale": "Какой автомобиль продаёте? Укажите марку, модель, год, пробег и какую помощь с объявлением ожидаете.", "moving": "Что и откуда нужно перевезти? Укажите пункты отправления и назначения, объём, этаж и наличие лифта.", "property-care": "Какая помощь с жильём нужна: проверка квартиры, ключи, подготовка к приезду или обслуживание? Укажите период.", "business": "Для какой задачи бизнеса нужен специалист? Опишите результат, объём и сроки.", "staff": "Кого ищете? Укажите должность, обязанности, график, условия оплаты и требования к опыту.", "other": "Опишите задачу, место и результат, который хотите получить."}, "en": {"home": "What needs repairing or assembling? Describe the issue, scope and expected result.", "climate": "Include the appliance type and model, number of AC units and whether you need cleaning, installation or repairs.", "cleaning": "What needs cleaning? Include the area, number of rooms or furniture items and their condition.", "documents": "Which document do you need help with? Include the filing country, your situation and deadline. Do not send passport details.", "rental": "What rental do you need? Include dates, duration, number of tenants, area and budget.", "auto": "Include the car make, model, year, problem or required service.", "car-sale": "Which car are you selling? Include make, model, year, mileage and the listing help you need.", "moving": "What needs moving and between which locations? Include the volume, floors and lift availability.", "property-care": "What property care do you need: a home check, keys, arrival preparation or maintenance? Include the period.", "business": "Which business task needs a specialist? Describe the result, scope and timing.", "staff": "Who are you hiring? Include the role, duties, schedule, pay terms and required experience.", "other": "Describe the task, location and outcome you need."}, "me": {"home": "Šta treba popraviti ili sastaviti? Opišite problem, obim radova i željeni rezultat.", "climate": "Navedite tip i model uređaja, broj klima-uređaja i da li je potrebno čišćenje, ugradnja ili popravka.", "cleaning": "Šta treba očistiti? Navedite površinu, broj soba ili komada namještaja i njihovo stanje.", "documents": "Za koji dokument vam treba pomoć? Navedite zemlju predaje, svoju situaciju i rok. Ne šaljite podatke iz pasoša.", "rental": "Kakav smještaj tražite? Navedite datume, trajanje najma, broj osoba, naselje i budžet.", "auto": "Navedite marku, model i godište automobila, kvar ili potrebnu uslugu.", "car-sale": "Koji automobil prodajete? Navedite marku, model, godište, kilometražu i kakva vam pomoć oko oglasa treba.", "moving": "Šta i odakle treba prevesti? Navedite polazište i odredište, količinu, sprat i da li postoji lift.", "property-care": "Kakva briga o nekretnini je potrebna: obilazak, ključevi, priprema za dolazak ili održavanje? Navedite period.", "business": "Za koji poslovni zadatak je potreban stručnjak? Opišite rezultat, obim i rokove.", "staff": "Koga zapošljavate? Navedite radno mjesto, obaveze, raspored, uslove plaćanja i potrebno iskustvo.", "other": "Opišite zadatak, lokaciju i željeni rezultat."}};
 function hint(){
  const prompt=field.role.value==='client'?(taskPrompts[lang]?.[field.category.value]||taskPrompts[lang].other):tr('Опишите ваши услуги, опыт, район работы и условия сотрудничества.','Describe your services, experience, work area and partnership terms.');
- field.message.placeholder=prompt;document.querySelector('#task-hint').textContent=prompt;
+ document.querySelector('#task-hint').textContent=prompt;
 }
 hint(); field.category.addEventListener('change',hint);
 form.addEventListener('reset',()=>queueMicrotask(hint));
@@ -115,7 +126,7 @@ const selection=document.createElement('p');selection.className='quiet form-sele
 function selected(){selection.textContent=tr('Вы выбрали: ','You selected: ')+field.category.options[field.category.selectedIndex].textContent;}
 field.category.addEventListener('change',selected);form.addEventListener('reset',()=>queueMicrotask(selected));selected();
 const receipt=document.createElement('div');receipt.className='request-receipt';receipt.hidden=true;statusBox.after(receipt);
-function showReceipt(){receipt.replaceChildren();receipt.hidden=!receivedId;if(!receivedId)return;const number=document.createElement('p');number.textContent=tr('Номер заявки: ','Request number: ')+receivedId;const link=document.createElement('a');link.className='btn';link.href='/'+lang+'/requests#request-'+encodeURIComponent(receivedId);link.textContent=tr('Следить за заявкой','Track your request');receipt.append(number,link);}
+function showReceipt(){receipt.replaceChildren();receipt.hidden=!receivedId;if(!receivedId)return;const number=document.createElement('p');number.textContent=tr('Номер заявки: ','Request number: ')+receivedId;const link=document.createElement('a');link.className='btn';link.href='/'+lang+'/requests#wf-request-'+encodeURIComponent(receivedId);link.textContent=tr('Следить за заявкой','Track your request');receipt.append(number,link);}
 return {dispose(){cleanups.forEach(fn=>fn());},refresh(){hint();syncSubmit();selected();},translate(next,previous,current){const at=previous.indexOf(statusBox.textContent);if(at>=0)statusBox.textContent=current[at];lang=next;header?.setLanguage(next);original=submit.textContent;hint();syncSubmit();selected();showReceipt();consentScreen();}};
 }
 // Progressive navigation: every address still renders independently on the server.
@@ -127,12 +138,12 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){hint();syncSubmit();sel
   const state = () => ({vezdom:true,x:scrollX,y:scrollY});
   history.replaceState(state(),'',location.href);
   function saveDraft() {
-    const form=document.querySelector('#request-form'),values={};
+    const form=document.querySelector('#request-form'),values={};if(!form)return;
     for(const el of form.elements) if(el.name && el.type!=='file') values[el.name]=el.type==='checkbox'?el.checked:el.value;
     drafts.set(form.elements.role.value,{values,path:location.pathname.replace(/^\/(ru|en|me)/,''),file:form.querySelector('[type=file]').files[0],open:form.querySelector('details').open});
   }
   function restoreDraft() {
-    const form=document.querySelector('#request-form'),draft=drafts.get(form.elements.role.value);
+    const form=document.querySelector('#request-form');if(!form)return;const draft=drafts.get(form.elements.role.value);
     if(!draft)return;
     for(const [name,value] of Object.entries(draft.values)) {
       const el=form.elements.namedItem(name);if(!el)continue;
@@ -152,11 +163,12 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){hint();syncSubmit();sel
   }
   const catalogs=new Map();
   async function catalog(screen) {
-    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261204-motion').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
+    if(!catalogs.has(screen))catalogs.set(screen,fetch('/assets/i18n-'+screen+'.json?v=20261219-release').then(r=>{if(!r.ok)throw Error('dictionary');return r.json();}).catch(error=>{catalogs.delete(screen);throw error;}));
     return catalogs.get(screen);
   }
   function updateHead(head) {
     document.title=head.title;
+    document.querySelector('meta[name="twitter:image"]').content=head.og['og:image'];
     document.querySelector('meta[name="description"]').content=head.description;
     for(const [property,content] of Object.entries(head.og))document.querySelector('meta[property="'+property+'"]').content=content;
     document.querySelector('link[rel=canonical]').href=head.canonical;
@@ -203,7 +215,7 @@ return {dispose(){cleanups.forEach(fn=>fn());},refresh(){hint();syncSubmit();sel
       const response=await fetch(url.pathname+url.search,{signal:pending.signal,headers:{'X-VEZDOM-Navigation':'1'}});
       if(!response.ok)throw Error('navigation');
       const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-      if(!doc.querySelector('#request-form'))throw Error('document');
+      if(!doc.querySelector('#request-form,body[data-screen=partners]'))throw Error('document');
       if(id!==sequence)return;
       const outgoing=state();saveDraft();page.dispose();
       // Only server-rendered page markup is inserted. User drafts are restored via value.

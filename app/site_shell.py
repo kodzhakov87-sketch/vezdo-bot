@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from app.site_config import CONFIG, LANGUAGES, country, country_copy, route
 
-ASSET_VERSION='20261218-shell'
+ASSET_VERSION='20261219-release'
 LOGO=(Path(__file__).parent/'web/redesign/assets/logo.svg').read_text(encoding='utf-8').replace('role="img" aria-label="VEZDOM"','class="brand-logo" aria-hidden="true" focusable="false"')
 ICONS={
  'telegram':'<path d="m2 11 19-8-3 18-6-5-3 3 1-6 7-6-9 6z"/>',
@@ -92,11 +92,27 @@ def apply_shell(document,language,path,targets=None):
     else:document=document.replace('</body>',footer(language,path,targets)+'</body>')
     document=re.sub(r'<aside class="cookies"[^>]*>.*?</aside>','',document,flags=re.S)
     document=document.replace('</body>',consent(language)+'</body>')
-    for filename in ['site-config.js','auth.js','analytics.js','consent.js','header.js']:
+    for filename in ['site-config.js','auth.js','analytics.js','consent.js','auth-ui.js','header.js']:
         document=re.sub(r'<script defer src="/assets/'+re.escape(filename)+r'[^\"]*"></script>','',document)
-    scripts=''.join(f'<script defer src="/assets/{filename}?v={ASSET_VERSION}"></script>' for filename in ['site-config.js','auth.js','analytics.js','consent.js','header.js'])
+    scripts=''.join(f'<script defer src="/assets/{filename}?v={ASSET_VERSION}"></script>' for filename in ['site-config.js','auth.js','analytics.js','consent.js','auth-ui.js','header.js'])
     # Shared controllers must run before their page adapters.
     document=document.replace('</title>','</title>'+scripts,1)
+    document=re.sub(r'<link rel="stylesheet" href="/assets/auth-ui\.css[^\"]*">','',document)
     document=re.sub(r'<link rel="stylesheet" href="/assets/shell\.css[^\"]*">','',document)
-    document=document.replace('</head>',f'<link rel="stylesheet" href="/assets/shell.css?v={ASSET_VERSION}"></head>',1)
+    document=document.replace('</head>',f'<link rel="stylesheet" href="/assets/shell.css?v={ASSET_VERSION}"><link rel="stylesheet" href="/assets/auth-ui.css?v={ASSET_VERSION}"></head>',1)
+    document=re.sub(r'(/assets/[\w./-]+\.(?:css|js))(?:\?v=[\w.-]+)?(?=")',lambda m:m[1]+'?v='+ASSET_VERSION,document)
+    document=document.replace('/static/assets/apple-touch-icon.png','/assets/apple-touch-icon.png')
+    image='https://vezdom.com/assets/og-vezdom-'+language+'.png?v='+ASSET_VERSION
+    document=re.sub(r'https://vezdom.com/assets/og-vezdom-[\w-]+\.png(?:\?v=[\w-]+)?',image,document)
+    if path.endswith('/privacy') or path.endswith('/car-rental'):
+        base='https://vezdom.com'
+        suffix=path[3:]
+        url=base+path
+        extra='<link rel="alternate" hreflang="x-default" href="'+base+'/en'+suffix+'">'
+        title=re.search(r'<title>(.*?)</title>',document,re.S)[1]
+        if path.endswith('/privacy'):
+            extra+='<link rel="canonical" href="'+url+'">'+''.join('<link rel="alternate" hreflang="'+item['hreflang']+'" href="'+base+'/'+code+suffix+'">' for code,item in LANGUAGES.items())
+            extra+=f'<meta name="description" content="{title}"><meta property="og:title" content="{title}"><meta property="og:description" content="{title}"><meta property="og:image" content="{image}">'
+        extra+=f'<meta property="og:url" content="{url}"><meta property="og:image:alt" content="{title}">'
+        document=document.replace('</head>',extra+'</head>',1)
     return document

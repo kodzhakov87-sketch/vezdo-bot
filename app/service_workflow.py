@@ -113,6 +113,9 @@ class WorkflowStore:
             if 'user_id' not in columns:
                 db.execute('ALTER TABLE wf_email_accounts ADD COLUMN user_id INTEGER')
 
+        from app.workflow_notifications import NotificationQueue
+        self.queue=NotificationQueue(self)
+
     def event(self, db, lead_id, actor, role, action, body=''):
         db.execute('INSERT INTO wf_events(lead_id,actor,role,action,body,created_at) VALUES(?,?,?,?,?,?)',
                    (lead_id, actor, role, action, body, int(time.time())))
@@ -120,15 +123,7 @@ class WorkflowStore:
         for chat in getattr(self, 'admin_chats', []):
             db.execute('INSERT INTO wf_notifications(chat_id,body) VALUES(?,?)',
                        (chat, f'VEZDOM · {lead_id}\n{action}\nhttps://vezdom.com/_office'))
-        row = db.execute('SELECT telegram_id FROM portal_owners WHERE lead_id=?', (lead_id,)).fetchone()
-        if row and row[0] and row[0] > 0:
-            db.execute('INSERT INTO wf_notifications(chat_id,body) VALUES(?,?)',
-                       (row[0], f'VEZDOM · {lead_id}\nВ заявке есть обновление. / Request updated.\nhttps://vezdom.com/ru/requests'))
-        # Notify only the selected provider or active participants, never broadcast client details.
-        for user in db.execute('''SELECT DISTINCT i.telegram_id FROM wf_identities i
-                JOIN wf_bids b ON b.principal=i.principal WHERE b.lead_id=? AND i.telegram_id>0''',(lead_id,)):
-            db.execute('INSERT INTO wf_notifications(chat_id,body) VALUES(?,?)',
-                       (user[0],f'VEZDOM · {lead_id}\nВ заявке есть обновление. / Request updated.\nhttps://vezdom.com/ru/provider'))
+        self.queue.updates(db,lead_id,action)
 
     def principal(self, session):
         if session and session['telegram_id'] is not None:
@@ -145,7 +140,7 @@ class WorkflowStore:
 
     def provider(self, principal):
         with self.leads.connect() as db:
-            row = db.execute('SELECT * FROM wf_providers WHERE principal=?', (principal,)).fetchone()
+            row = db.execute('SELECT p.*,COALESCE(v.version,1) AS version FROM wf_providers p LEFT JOIN wf_provider_versions v ON v.principal=p.principal WHERE p.principal=?', (principal,)).fetchone()
         return dict(row) if row else None
 
     def provider_owns(self, db, principal, lead_id):
@@ -200,6 +195,9 @@ class WorkflowStore:
                 state = db.execute('SELECT * FROM wf_jobs WHERE lead_id=?', (row['id'],)).fetchone()
                 job = dict(state) if state else dict(lead_id=row['id'], phase='received', version=0, published=0,
                      photo_approved=0, provider=None, amount=None, rate=None, fee=None, terms='', quote_version=0, client_approved=0, released=0)
+                if not state and role in {'client','admin'}:
+                    legacy=db.execute('SELECT status FROM portal_states WHERE lead_id=?',(row['id'],)).fetchone()
+                    if legacy:job['display_status']=legacy[0]
                 answers = dict(payload['answers'])
                 if role == 'provider' and not (job['released'] and job['provider'] == principal):
                     # Unreviewed free text may contain names/addresses that regex cannot recognize.
@@ -220,6 +218,7 @@ class WorkflowStore:
                     for key in ('amount','rate','fee','terms'):
                         job.pop(key, None)
                 if role == 'admin':
+                    job['candidates']=[{'principal':p['principal'],'name':json.loads(p['profile'])['name'],'city':json.loads(p['profile'])['city']} for p in db.execute("SELECT * FROM wf_providers WHERE state='approved'").fetchall() if self.queue.matches(db,p['principal'],row['id'],payload)]
                     job['bids'] = [dict(x) for x in db.execute('SELECT b.*,p.profile FROM wf_bids b JOIN wf_providers p ON p.principal=b.principal WHERE lead_id=?', (row['id'],))]
                     job['ledger'] = [dict(x) for x in db.execute('SELECT * FROM wf_ledger WHERE lead_id=? ORDER BY quote_version', (row['id'],))]
                 if role == 'provider' and not job.get('released'):
@@ -263,6 +262,7 @@ class WorkflowStore:
             if type(value.get('version')) is not int or value['version'] != job['version']:
                 raise RuntimeError('version_conflict')
             body = ''
+            notify_publication=False
             if role == 'admin':
                 if action == 'publish':
                     if job['released'] or job['phase'] not in {'received','searching','clarifying'}:
@@ -276,12 +276,23 @@ class WorkflowStore:
                         raise ValueError('summary_too_short')
                     if CONTACT.search(summary+'\n'+city+'\n'+timing):
                         raise ValueError('contact_not_allowed')
+                    notify_publication=not job['published']
                     if not job['published'] or (summary,city,timing)!=(job['public_summary'],job['public_city'],job['public_timing']):
                         job['publication_version']+=1
                     job.update(public_summary=summary,public_city=city,public_timing=timing)
                     job['published'] = 1
                     job['photo_approved'] = int(value.get('photo_approved') is True)
                     job['phase'] = 'searching'
+                elif action == 'external_interest':
+                    provider=text(value.get('provider'),100)
+                    if not job['published'] or job['phase']!='searching' or job['provider'] or not self.queue.matches(db,provider,lead_id,json.loads(lead['payload'])):
+                        raise ValueError('provider_not_eligible')
+                    source=value.get('source')
+                    if source not in {'phone','telegram','email','offline'}:raise ValueError('invalid_source')
+                    note=text(value.get('note',''),700,False)
+                    db.execute("INSERT INTO wf_bids VALUES(?,?,'interested',?) ON CONFLICT(lead_id,principal) DO UPDATE SET state='interested',note=excluded.note",(lead_id,provider,note))
+                    db.execute('INSERT INTO wf_bid_origins VALUES(?,?,?,?) ON CONFLICT(lead_id,principal) DO UPDATE SET source=excluded.source,created_at=excluded.created_at',(lead_id,provider,source,int(time.time())))
+                    body='external:'+source
                 elif action == 'quote':
                     if job['released'] or job['phase'] in {'completed','cancelled'}:
                         raise ValueError('quote_locked')
@@ -363,6 +374,8 @@ class WorkflowStore:
             job['version'] += 1
             columns = [k for k in job if k != 'lead_id']
             db.execute('UPDATE wf_jobs SET '+','.join(k+'=?' for k in columns)+' WHERE lead_id=?', [job[k] for k in columns]+[lead_id])
+            if notify_publication:self.queue.publication(db,lead_id,job,json.loads(lead['payload']))
+            elif action=='publish':self.queue.refresh_publication(db,lead_id,job)
             self.event(db, lead_id, principal, role, action, body)
             db.execute('INSERT INTO wf_mutations VALUES(?,?,?)', (principal,mutation,fingerprint))
 
@@ -378,6 +391,9 @@ class WorkflowRuntime:
         self.store = WorkflowStore(leads)
         self.store.admin_chats = settings.recipients() if not settings.estate_demo else []
         self.leads, self.settings, self.old_admin = leads, settings, require_admin
+        self.store.queue.email_available=bool(settings.estate_smtp_host and settings.estate_smtp_from)
+        self.store.queue.manager_email_enabled=settings.estate_manager_email_enabled
+        self.store.queue.manager_email=settings.estate_manager_email.strip().lower()
         self.portal = leads.portal
         self.cookie = LOCAL_COOKIE if settings.estate_demo else COOKIE
         self.admin_cookie = 'vezdom_office_local' if settings.estate_demo else '__Host-vezdom_office'
@@ -450,10 +466,15 @@ class WorkflowRuntime:
         user = self.current(request)
         principal = self.store.principal(user)
         profile = self.store.provider(principal)
+        prefill={}
+        if user and user['telegram_id'] is not None:
+            customer=self.portal.customers.profile(user)
+            prefill={key:customer.get(key,'') for key in ('name','contact','city')}
         return web.json_response({'signed':bool(user and user['telegram_id'] is not None),
             'identity':principal, 'name':self.portal.display_name(user),
-            'manager':self.manager(request), 'provider':{'state':profile['state'],'profile':json.loads(profile['profile'])} if profile else None,
+            'manager':self.manager(request), 'provider':{'state':profile['state'],'profile':json.loads(profile['profile']),'version':profile['version']} if profile else None,
             'email_available':bool(self.settings.estate_smtp_host and self.settings.estate_smtp_from),
+            'profile_defaults':prefill,
             'demo':self.settings.estate_demo})
 
     async def admin_login(self, request):
@@ -491,27 +512,49 @@ class WorkflowRuntime:
 
     async def provider_save(self, request):
         value = await self.body(request)
+        self.limit(request,'provider_profile',30)
         session,principal,role = self.actor(request)
         if role != 'provider' or value.get('consent') is not True:
             raise web.HTTPForbidden()
         categories = value.get('categories')
-        if not isinstance(categories,list) or not categories or len(categories)>12 or any(c not in CATEGORIES for c in categories):
-            raise ValueError('invalid_categories')
-        profile = {k:text(value.get(k),limit) for k,limit in [('name',100),('contact',180),('city',100),('description',1500)]}
-        profile['categories'] = list(dict.fromkeys(categories))
+        errors={}
+        if not isinstance(categories,list) or not categories or len(categories)>12 or any(not isinstance(c,str) or c not in CATEGORIES for c in categories):
+            errors['categories']='required_or_invalid'
+        profile={}
+        for key,maximum in [('name',100),('contact',180),('city',100),('description',1500)]:
+            try:profile[key]=text(value.get(key),maximum)
+            except ValueError:errors[key]='required_or_too_long'
+        from app.site_config import country
+        try:country(value.get('country',DEFAULT_COUNTRY))
+        except ValueError:errors['country']='invalid_country'
+        if errors:
+            return web.json_response({'error':'invalid_profile','fields':errors},status=400)
+        profile['categories'] = sorted(set(categories))
+        profile['country']=value.get('country',DEFAULT_COUNTRY)
         with self.leads.connect() as db:
+            db.execute('BEGIN IMMEDIATE')
+            previous=db.execute('SELECT profile,state FROM wf_providers WHERE principal=?',(principal,)).fetchone()
+            old=json.loads(previous['profile']) if previous else {}
+            normalized={**old,'country':old.get('country',DEFAULT_COUNTRY),'categories':sorted(set(old.get('categories',[])))}
+            if previous and all(normalized.get(key)==val for key,val in profile.items()):
+                return web.json_response({'ok':True,'changed':False,'state':previous['state']})
+            profile={**old,**profile}
             # Profile changes require a new review. Existing assignment access is suspended until reviewed.
             db.execute("INSERT INTO wf_providers VALUES(?,?,'pending',?) ON CONFLICT(principal) DO UPDATE SET profile=excluded.profile,state='pending'", (principal,json.dumps(profile,ensure_ascii=False),int(time.time())))
+            db.execute('INSERT INTO wf_provider_versions VALUES(?,1) ON CONFLICT(principal) DO UPDATE SET version=version+1',(principal,))
+            revision=db.execute('SELECT version FROM wf_provider_versions WHERE principal=?',(principal,)).fetchone()[0]
+            self.store.queue.enqueue(db,f'profile:{principal}:{revision}:review',principal,'review')
+            self.store.queue.manager_notice(db,f'profile:{principal}:{revision}:review','review')
             for chat in self.store.admin_chats:
                 db.execute('INSERT INTO wf_notifications(chat_id,body) VALUES(?,?)',(chat,'VEZDOM · Новый профиль исполнителя на проверке\nhttps://vezdom.com/_office'))
-        return web.json_response({'ok':True})
+        return web.json_response({'ok':True,'changed':True,'state':'pending'})
 
     async def profiles(self, request):
         self.actor(request)
         if request.query.get('role') != 'admin':
             raise web.HTTPNotFound()
         with self.leads.connect() as db:
-            values=[{**dict(r),'profile':json.loads(r['profile'])} for r in db.execute('SELECT * FROM wf_providers ORDER BY created_at DESC LIMIT 200')]
+            values=[{**dict(r),'profile':json.loads(r['profile'])} for r in db.execute('SELECT p.*,COALESCE(v.version,1) AS version FROM wf_providers p LEFT JOIN wf_provider_versions v ON v.principal=p.principal ORDER BY created_at DESC LIMIT 200')]
         return web.json_response({'providers':values})
 
     async def profile_review(self, request):
@@ -521,9 +564,16 @@ class WorkflowRuntime:
             raise web.HTTPNotFound()
         principal = text(value.get('principal'),100)
         with self.leads.connect() as db:
-            result=db.execute('UPDATE wf_providers SET state=? WHERE principal=?',(value['state'],principal))
-            if not result.rowcount:
-                raise web.HTTPNotFound()
+            db.execute('BEGIN IMMEDIATE')
+            previous=db.execute('SELECT p.state,COALESCE(v.version,1) AS version FROM wf_providers p LEFT JOIN wf_provider_versions v ON v.principal=p.principal WHERE p.principal=?',(principal,)).fetchone()
+            if not previous:raise web.HTTPNotFound()
+            if 'version' in value and (type(value['version']) is not int or value['version']!=previous['version']):raise RuntimeError('profile_changed')
+            if previous['state']!=value['state']:
+                db.execute('UPDATE wf_providers SET state=? WHERE principal=?',(value['state'],principal))
+                revision=previous['version']+1
+                db.execute('INSERT OR REPLACE INTO wf_provider_versions VALUES(?,?)',(principal,revision))
+                kind='approved' if value['state']=='approved' else 'suspended'
+                self.store.queue.enqueue(db,f'profile:{principal}:{revision}:{kind}',principal,kind)
         return web.json_response({'ok':True})
 
     async def jobs(self, request):
@@ -641,7 +691,7 @@ class WorkflowRuntime:
         language=request.query.get('lang',request.match_info.get('lang','ru')) if office else request.match_info.get('lang','ru')
         if language not in {'ru','en','me'}:
             raise web.HTTPNotFound()
-        role='admin-login' if signin else 'admin' if office else 'provider'
+        role='admin-login' if signin else 'admin' if office else 'provider-profile' if request.path.endswith('/provider/profile') else 'provider'
         source=(Path(__file__).parent/'web/redesign/workspace.html').read_text(encoding='utf-8')
         from app.site_shell import apply_shell
         doc=source.replace('{{LANG}}',language).replace('{{ROLE}}',role)
@@ -653,9 +703,6 @@ class WorkflowRuntime:
     async def issue_email_code(self, request, value):
         """One delivery operation shared by JSON and guarded HTML forms."""
         import asyncio
-        import smtplib
-        import ssl
-        from email.message import EmailMessage
         self.limit(request,'email_send',5)
         if not self.settings.estate_smtp_host or not self.settings.estate_smtp_from:
             return web.json_response({'error':'email_not_configured'},status=503)
@@ -676,21 +723,9 @@ class WorkflowRuntime:
                 raise web.HTTPTooManyRequests(headers={'Retry-After':'60'})
             db.execute('DELETE FROM wf_email_codes WHERE session_hash=? AND email!=?',(key,address))
             db.execute('INSERT OR REPLACE INTO wf_email_codes VALUES(?,?,?,?,0)',(address,hashed,key,now+600))
+        from app.mail_delivery import send_email
         def send():
-            message=EmailMessage()
-            message['From']=self.settings.estate_smtp_from
-            message['To']=address
-            message['Subject']='VEZDOM — код входа / sign-in code'
-            message.set_content(f'Код входа / Sign-in code: {code}\nДействует 10 минут. / Valid for 10 minutes.\nЕсли вы не запрашивали код, проигнорируйте письмо. / Ignore if not requested.')
-            context=ssl.create_default_context()
-            cls=smtplib.SMTP_SSL if self.settings.estate_smtp_port==465 else smtplib.SMTP
-            kwargs={'context':context} if self.settings.estate_smtp_port==465 else {}
-            with cls(self.settings.estate_smtp_host,self.settings.estate_smtp_port,timeout=15,**kwargs) as smtp:
-                if self.settings.estate_smtp_port!=465:
-                    smtp.starttls(context=context)
-                if self.settings.estate_smtp_user:
-                    smtp.login(self.settings.estate_smtp_user,self.settings.estate_smtp_password.get_secret_value())
-                smtp.send_message(message)
+            send_email(self.settings,address,'VEZDOM — код входа / sign-in code',f'Код входа / Sign-in code: {code}\nДействует 10 минут. / Valid for 10 minutes.\nЕсли вы не запрашивали код, проигнорируйте письмо. / Ignore if not requested.')
         try:
             await asyncio.to_thread(send)
         except Exception:
@@ -737,6 +772,7 @@ class WorkflowRuntime:
     async def deliver_notifications(self, http):
         if self.settings.estate_demo:
             return
+        await self.store.queue.deliver(http,self.settings)
         with self.leads.connect() as db:
             pending=[dict(r) for r in db.execute('SELECT * FROM wf_notifications WHERE delivered=0 ORDER BY id LIMIT 10')]
         for item in pending:
@@ -756,6 +792,8 @@ def register_workflow(app,leads,settings,require_admin):
     runtime=WorkflowRuntime(leads,settings,require_admin)
     from app.account_entry import register_account_entry
     register_account_entry(app, runtime)
+    from app.workflow_notification_api import register_notification_api
+    register_notification_api(app,runtime)
 
     @web.middleware
     async def errors(request,handler):
@@ -790,6 +828,7 @@ def register_workflow(app,leads,settings,require_admin):
         ('GET','/_office',runtime.page),
         ('GET','/_office/sign-in',runtime.page),
         ('GET','/{lang}/provider',runtime.page),
+        ('GET','/{lang}/provider/profile',runtime.page),
     ]:
         app.router.add_route(method,path,handler)
     return runtime

@@ -36,3 +36,12 @@ test('cancelled popup is reusable and successful sign-in emits one change',async
  const second=env.auth.telegram();await tick();env.callback({id:500});await second;
  assert.equal(changes,1);assert.equal(env.auth.pending,false);
 });
+test('abandoning an unsubmitted popup preserves the browser session',async()=>{
+ const env=setup();const signing=env.auth.telegram();const rejected=assert.rejects(signing,{code:'cancelled'});await tick();await env.auth.abandon();await rejected;
+ assert.ok(!env.requests.includes('/api/portal/logout'));
+});
+test('abandoning a submitted email verification clears the resulting session',async()=>{
+ const env=setup(),release=env.block('/api/workflow/email/verify');const signing=env.auth.emailVerify('test@example.test','123456');const rejected=assert.rejects(signing,{code:'cancelled'});await tick();
+ const abandoned=env.auth.abandon();release();await rejected;await abandoned;
+ assert.ok(env.requests.includes('/api/portal/logout'));
+});

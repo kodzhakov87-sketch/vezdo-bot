@@ -48,6 +48,7 @@
     form.addEventListener('submit',async e=>{e.preventDefault();if(save.disabled)return;const value=draft();save.disabled=true;setWord(save,'saving');feedback.textContent='';delete feedback.dataset.portalText;try{await api('/api/admin/requests/'+encodeURIComponent(item.id)+'/status',{...value,version:item.version});drafts.delete(item.id);await load();say('saved');}catch(error){setWord(feedback,error.status===409?'conflict':'error');}finally{save.disabled=false;setWord(save,'save');}});
   }
   function renderRecords(){
+    if(workflowUI){$('requests').replaceChildren();showAccount();return;}
     const open=new Set([...$('requests').querySelectorAll('details[open]')].map(el=>el.closest('.request-card').id+':'+el.dataset.detail));
     const filter=$('filter').value,items=records.filter(item=>!filter||item.status===filter);$('requests').replaceChildren(...items.map(render));
     if(!items.length)$('requests').append(word('p',manager&&!canManage()?'restricted':records.length?'no_matches':account?.authenticated?'empty':'empty_browser'));
@@ -98,7 +99,7 @@
       const all=word('option','all');all.value='';$('filter').append(all);for(const status of states){const o=word('option',status);o.value=status;$('filter').append(o);}
       account=await api('/api/portal/session');applyLanguage(lang);await load();
       $('refresh').onclick=()=>load(false,true);$('filter').onchange=renderRecords;$('logout').onclick=signOut;$('clear').onclick=signOut;
-      $('login').onclick=async()=>{if(window.VezdomAuth.pending)return;say('auth_ready');try{await window.VezdomAuth.telegram(lang);await load();}catch(error){say(error.code==='timeout'?'auth_timeout':error.code==='cancelled'?'auth_cancelled':'auth_error');}};
+      $('login').onclick=()=>window.VezdomAuthUI.open({language:lang,intent:'login',opener:$('login')}).catch(()=>say('auth_error'));
       if(!manager&&window.VezdomWorkflow){const root=node('section');root.dataset.accountSection='services';$('requests').after(root);try{workflowUI=await window.VezdomWorkflow.mount(root,'client',lang);document.body.classList.add('has-workflow');}catch{root.remove();}}
       if(!manager&&window.VezdomRentalBookings){const rentals=node('section');rentals.dataset.accountSection='rentals';$('requests').after(rentals);try{rentalUI=await window.VezdomRentalBookings.mount(rentals,lang);}catch{rentals.remove();}}
       if(!manager&&window.VezdomCustomerAccount){const overview=node('section');$('intro').after(overview);try{customerUI=await window.VezdomCustomerAccount.mount(overview,lang);}catch{overview.remove();}}

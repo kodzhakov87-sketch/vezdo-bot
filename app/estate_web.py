@@ -61,6 +61,8 @@ class EstateSettings(BaseSettings):
     estate_smtp_from: str = ""
     estate_smtp_user: str = ""
     estate_smtp_password: SecretStr = SecretStr("")
+    estate_manager_email_enabled: bool = False
+    estate_manager_email: str = ""
     estate_google_site_verification: str = Field(default="", pattern=r"^[A-Za-z0-9_-]{0,128}$")
     estate_database_path: Path = Path("data/estate.db")
     estate_catalog_path: Path = Path("data/properties.json")
@@ -126,7 +128,7 @@ async def security_headers(request, handler):
     response.headers.update({
         "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin",
         "Cache-Control": "public, max-age=31536000, immutable" if request.path.startswith("/media/") and response.status == 200 else "no-store" if request.path.startswith("/api/") else "no-cache",
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self'; font-src 'self'; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://oauth.telegram.org; font-src 'self'; frame-src https://oauth.telegram.org https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
     })
     legacy = request.path == "/estate" or bool(re.fullmatch(r"/[^/]+/(?:property|city)/[^/]+", request.path))
@@ -135,7 +137,6 @@ async def security_headers(request, handler):
     private = private or bool(re.fullmatch(r'/(ru|en|me)/(sign-in|provider/profile)',request.path))
     if private:
         response.headers.update({'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Robots-Tag':'noindex, nofollow, noarchive'})
-        response.headers['Content-Security-Policy'] = response.headers['Content-Security-Policy'].replace("connect-src 'self'", "connect-src 'self' https://oauth.telegram.org").replace('frame-src https://www.google.com', 'frame-src https://oauth.telegram.org https://www.google.com')
     if request.app.get(PREVIEW_SEO, False) or raw_html or (request.app.get(SERVICES_SEO, False) and legacy):
         response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
@@ -338,7 +339,7 @@ def create_app(settings: EstateSettings | None = None) -> web.Application:
         if settings.estate_services_enabled:
             entries = []
             for language in PAGE_LANGUAGES:
-                for suffix in ("", "/partners", "/car-rental", *("/services/"+slug for slug in SERVICE_BY_SLUG)):
+                for suffix in ("", "/partners", "/car-rental", "/privacy", *("/services/"+slug for slug in SERVICE_BY_SLUG)):
                     alternates = "".join('<xhtml:link rel="alternate" hreflang="' + HREFLANGS[lang] + '" href="' + html.escape(base + "/" + lang + suffix, quote=True) + '"/>' for lang in PAGE_LANGUAGES)
                     entries.append("<url><loc>" + html.escape(base + "/" + language + suffix) + "</loc>" + alternates + "</url>")
             return web.Response(text='<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + "".join(entries) + '</urlset>', content_type="application/xml")

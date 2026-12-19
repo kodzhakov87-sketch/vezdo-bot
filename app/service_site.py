@@ -32,10 +32,15 @@ def validate_service_request(value: dict) -> dict:
     role=value.get('role','client')
     if language not in {'ru','en','me'} or category not in CATEGORIES or role not in {'client','partner'} or value.get('consent') is not True:
         raise ValueError('Invalid selection or consent')
+    context=value.get('page_context','home')
+    if context!='home':
+        from app.service_pages import SERVICE_BY_SLUG
+        if not isinstance(context,str) or context not in SERVICE_BY_SLUG or SERVICE_BY_SLUG[context]['category']!=category or role!='client':
+            raise ValueError('Invalid service page')
     payment=value.get('payment','discuss')
     if payment not in {'discuss','cash','invoice'}:raise ValueError('Invalid payment')
     fields={}
-    for key,maximum,required in [('name',100,True),('contact',180,True),('city',100,True),('message',2400,True),('timing',160,False),('budget',100,False),('details',700,False)]:
+    for key,maximum,required in [('name',100,role=='partner'),('contact',180,True),('city',100,True),('message',2400,True),('timing',160,False),('budget',100,False),('details',700,False)]:
         text=value.get(key,'')
         if not isinstance(text,str) or len(text)>maximum or '\x00' in text:
             raise ValueError('Invalid '+key)

@@ -44,7 +44,7 @@ async def test_four_routes_private_photo_idempotency_and_validation(tmp_path):
                 route='/'+language+suffix;response=await client.get(route);text=await response.text()
                 assert response.status==200 and 'data-attachments="ready"' in text
                 assert 'href="https://vezdom.com'+route+'"' in text
-                assert ('value="partner"' if suffix else 'value="client"') in text
+                assert ('intent=provider' if suffix else 'value="client"') in text
                 assert '<script type="application/ld+json">' in text
                 assert (await client.get(route+'/',allow_redirects=False)).status==308
         sitemap=ET.fromstring(await (await client.get('/sitemap.xml')).text())

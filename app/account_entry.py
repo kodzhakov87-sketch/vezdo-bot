@@ -1,5 +1,7 @@
 """Server-rendered account entry. JSON and HTML share the same email operations."""
 import html
+import json
+from pathlib import Path
 import re
 import time
 from urllib.parse import unquote, urlencode, urlsplit
@@ -9,34 +11,12 @@ from app.client_portal import digest
 from app.site_config import LANGUAGES, country, route
 
 
-COPY = {
-    'ru': dict(title='Вход в кабинет', register='Создать аккаунт', provider='Вход для исполнителя',
-        email='Электронная почта', code='Код из письма', send='Получить код', verify='Войти',
-        sent='Код отправлен. Он действует 10 минут.', error='Не удалось войти. Проверьте данные и попробуйте ещё раз.',
-        unavailable='Вход по почте временно недоступен. Попробуйте позже.', limit='Слишком много попыток. Повторите позже.',
-        home='На главную', privacy='Как мы используем данные', tg='Войти через Telegram',
-        help='Без JavaScript можно войти по коду из письма. Вход и регистрация используют один аккаунт.',
-        policy='Мы используем контактные данные, сведения заявки и приложенное фото для подбора исполнителя и связи по обращению. Переписка доступна менеджеру. Контакты передаются исполнителю только после согласования. Не отправляйте паспорта и банковские данные. Необязательная аналитика включается с согласия. По вопросам данных напишите на'),
-    'en': dict(title='Sign in', register='Create an account', provider='Provider sign-in',
-        email='Email', code='Code from your email', send='Send code', verify='Sign in',
-        sent='Code sent. It is valid for 10 minutes.', error='Could not sign in. Check your details and try again.',
-        unavailable='Email sign-in is temporarily unavailable. Please try later.', limit='Too many attempts. Please try later.',
-        home='Home', privacy='How we use your data', tg='Sign in with Telegram',
-        help='Without JavaScript, use an email code. Sign-in and registration use the same account.',
-        policy='We use your contact details, request information and optional photo to find a provider and respond to your request. Managers can read the conversation. Contacts are shared with the provider only after approval. Do not send passports or bank details. Optional analytics requires consent. For data enquiries contact'),
-    'me': dict(title='Prijava na nalog', register='Kreirajte nalog', provider='Prijava za izvođače',
-        email='Email', code='Kod iz emaila', send='Pošaljite kod', verify='Prijavite se',
-        sent='Kod je poslat. Važi 10 minuta.', error='Prijava nije uspjela. Provjerite podatke i pokušajte ponovo.',
-        unavailable='Prijava emailom trenutno nije dostupna. Pokušajte kasnije.', limit='Previše pokušaja. Pokušajte kasnije.',
-        home='Početna', privacy='Kako koristimo podatke', tg='Prijavite se putem Telegrama',
-        help='Bez JavaScript-a možete koristiti kod iz emaila. Prijava i registracija koriste isti nalog.',
-        policy='Koristimo vaše kontakt podatke, informacije iz zahtjeva i neobaveznu fotografiju da pronađemo izvođača i odgovorimo na zahtjev. Menadžer ima pristup prepisci. Kontakti se prosljeđuju izvođaču tek nakon saglasnosti. Ne šaljite pasoše i bankovne podatke. Neobavezna analitika zahtijeva saglasnost. Za pitanja o podacima pišite na'),
-}
+COPY = json.loads((Path(__file__).parent/'auth_copy.json').read_text(encoding='utf-8'))
 
 
 def safe_return(value, language, intent='login'):
     """Only known local destinations; never navigate to arbitrary client input."""
-    fallback = route('provider' if intent == 'provider' else 'customer', language)
+    fallback = route('profile' if intent == 'provider' else 'customer', language)
     if not isinstance(value, str) or len(value) > 1024:
         return fallback
     decoded = value

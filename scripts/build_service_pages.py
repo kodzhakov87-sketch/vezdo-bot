@@ -52,7 +52,7 @@ def language_links(s,lang,suffix):
  s=re.sub(r'<div class="langs"[^>]*>.*?</div>',lambda _:links,s,count=1,flags=re.S)
  s=re.sub(r'<link rel="alternate"[^>]*>','',s)
  alternates=''.join('<link rel="alternate" hreflang="'+HREFLANGS[l]+'" href="https://vezdom.com/'+l+suffix+'">' for l in PAGE_LANGUAGES)
- return s.replace('</head>',alternates+'\n</head>',1)
+ return s.replace('</head>',alternates+'<link rel="alternate" hreflang="x-default" href="https://vezdom.com/en'+suffix+'">\n</head>',1)
 def head(s,lang,suffix,title,description,faq,service=None):
  url='https://vezdom.com/'+lang+suffix
  s=re.sub(r'<html lang="[^"]*"[^>]*>','<html lang="'+HTML_LANGUAGES[lang]+'">',s,count=1)
@@ -99,6 +99,9 @@ for suffix in ['', '/partners']:
   p=ROOT/(lang+suffix)/'index.html';s=clean(p.read_text(encoding='utf-8'));s=language_links(s,lang,suffix);s=assets(s,lang)
   for page in SERVICE_PAGES:
    s=re.sub(r'<a class="tile" href="[^"]*" data-category="'+page['category']+'"',lambda _:'<a class="tile" href="/'+lang+'/services/'+page['slug']+'" data-category="'+page['category']+'"',s)
+  if suffix:
+   s=re.sub(r'<section id="request"[^>]*>.*?</section>','',s,flags=re.S)
+   s=s.replace('href="#request"','href="/'+lang+'/sign-in?intent=provider"')
   core[(lang,suffix)]=s;write(p,s)
  source=core[('en',suffix)]
  source=re.sub(r'<header\b[^>]*>.*?</header>','<header></header>',source,flags=re.S)
@@ -133,14 +136,14 @@ for page in SERVICE_PAGES:
   select=re.search(r'<select name="category"[^>]*>.*?</select>',req,re.S)[0]
   selected=re.sub(r'\sselected(?:="[^"]*")?','',select)
   selected=selected.replace('value="'+page['category']+'"','value="'+page['category']+'" selected',1)
-  req=req.replace(select,selected)
+  req=req.replace(select,selected.replace('<select ','<select disabled '))
   custom=page['faq'][0][0][i]
-  placeholder=[f'Опишите задачу: {page["name"][i].lower()}. Укажите город, объём и желаемый срок.',f'Describe your request for {page["name"][i].lower()}. Include the town, scope and preferred timing.',f'Opišite zahtjev: {page["name"][i].lower()}. Navedite grad, obim i željeni rok.'][i]
+  placeholder=['Опишите задачу, объём работ и желаемый результат.','Describe the task, scope and desired result.','Opišite zadatak, obim posla i željeni rezultat.'][i]
   req=re.sub(r'(<textarea name="message"[^>]*placeholder=")[^"]*',lambda m:m[1]+escape(placeholder,quote=True),req,count=1)
   faq=[(q[i],a[i]) for q,a in page['faq']]+[faq_from(core[(lang,'')])[j] for j in [0,1,3]]
   li=lambda items:''.join('<li>'+escape(item[i])+'</li>' for item in items)
   hero='<nav class="wrap breadcrumbs" aria-label="'+['Навигационная цепочка','Breadcrumb','Putanja'][i]+'"><a href="/'+lang+'">'+labels['home'][i]+'</a><span aria-current="page">'+escape(page['name'][i])+'</span></nav>'
-  hero+='<section class="wrap band service-hero"><div><p class="eyebrow">'+labels['service'][i]+'</p><h1>'+escape(page['title'][i])+'</h1><p class="lead">'+escape(page['lead'][i])+'</p><div class="actions"><a class="btn" href="#request">'+labels['request'][i]+'</a><button class="line" type="button" data-manager>'+labels['manager'][i]+'</button></div><p class="note">'+labels['free'][i]+'</p></div><aside class="service-summary"><h2>'+labels['needs'][i]+'</h2><ul>'+li(page['needs'])+'</ul></aside></section>'
+  hero+='<section class="wrap band service-hero"><div><h1><span class="eyebrow" style="display:block">'+labels['service'][i]+'</span>'+escape(page['name'][i])+'</h1><p class="lead">'+escape(page['lead'][i])+'</p><div class="actions"><a class="btn" href="#request">'+labels['request'][i]+'</a><button class="line" type="button" data-manager>'+labels['manager'][i]+'</button></div><p class="note">'+labels['free'][i]+'</p></div><aside class="service-summary"><h2>'+labels['needs'][i]+'</h2><ul>'+li(page['needs'])+'</ul></aside></section>'
   scope='<section class="wrap band split service-scope"><div><h2>'+labels['scope'][i]+'</h2><ul class="service-list">'+li(page['scope'])+'</ul></div><aside><h3>'+labels['terms'][i]+'</h3><p>'+escape(page['note'][i])+'</p></aside></section>'
   process='<section class="wash band"><div class="wrap"><h2>'+labels['process'][i]+'</h2><ol class="steps">'+''.join('<li><p>'+escape(step[i])+'</p></li>' for step in labels['steps'])+'</ol></div></section>'
   questions='<section class="wrap band split service-faq"><div><h2>'+labels['faq'][i]+'</h2></div><div>'+''.join('<details><summary>'+escape(q)+'</summary><p>'+escape(a)+'</p></details>' for q,a in faq)+'</div></section>'

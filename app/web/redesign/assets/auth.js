@@ -34,6 +34,7 @@
  async function emailCode(email){return api('/api/workflow/email/code',{email});}
  async function emailVerify(email,code,link=false){cancel();const own=generation;pending=true;state();try{return await commit('/api/workflow/email/verify',{email,code,link:link===true},own);}finally{if(own===generation){pending=false;state();}}}
  async function logout(){cancel();channel?.postMessage('invalidate');await loginRequest?.catch(()=>{});await locked(()=>api('/api/portal/logout',{}));changed();}
- window.VezdomAuth={telegram,miniApp,emailCode,emailVerify,logout,cancel,session:()=>api('/api/portal/session'),get pending(){return pending;}};
+ async function abandon(){const submitted=Boolean(loginRequest);cancel();if(submitted)await logout();}
+ window.VezdomAuth={telegram,miniApp,emailCode,emailVerify,logout,cancel,abandon,session:()=>api('/api/portal/session'),get pending(){return pending;}};
  window.addEventListener('pagehide',cancel);
 })();
