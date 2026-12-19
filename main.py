@@ -8,6 +8,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import SimpleEventIsolation
+from aiogram.types import MenuButtonWebApp, WebAppInfo
 
 from app.config import Settings
 from app.database import (
@@ -53,6 +54,12 @@ async def main() -> None:
         parking_reminders.run_forever(), name="parking-reminders"
     )
     try:
+        if settings.estate_public_url:
+            await bot.set_chat_menu_button(
+                menu_button=MenuButtonWebApp(
+                    text="VEZDO · Real estate", web_app=WebAppInfo(url=settings.estate_public_url)
+                )
+            )
         await bot.delete_webhook(drop_pending_updates=False)
         await dispatcher.start_polling(
             bot,

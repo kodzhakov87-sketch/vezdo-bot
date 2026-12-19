@@ -1,0 +1,89 @@
+[
+  {
+    "id": "VZ-001",
+    "city": "kotor",
+    "place": "Dobrota",
+    "price": 245000,
+    "area": 78,
+    "beds": 2,
+    "floor": 3,
+    "status": "available",
+    "parking": true,
+    "features": [
+      "sea",
+      "terrace",
+      "parking"
+    ],
+    "images": [
+      "/static/assets/coast-demo.svg"
+    ],
+    "title": {
+      "ru": "Квартира с террасой",
+      "de": "Apartment mit Terrasse",
+      "en": "Apartment with terrace"
+    },
+    "description": {
+      "ru": "Демонстрационный объект. В реальном каталоге будут фотографии и проверенные сведения об объекте.",
+      "de": "Beispielobjekt. Echte Angebote enthalten Fotos und überprüfte Objektdaten.",
+      "en": "Example property. Real listings will include photos and verified property details."
+    }
+  },
+  {
+    "id": "VZ-002",
+    "city": "tivat",
+    "place": "Seljanovo",
+    "price": 318000,
+    "area": 92,
+    "beds": 2,
+    "floor": 2,
+    "status": "available",
+    "parking": true,
+    "features": [
+      "sea",
+      "terrace",
+      "parking"
+    ],
+    "images": [
+      "/static/assets/coast-demo.svg"
+    ],
+    "title": {
+      "ru": "Квартира с террасой",
+      "de": "Apartment mit Terrasse",
+      "en": "Apartment with terrace"
+    },
+    "description": {
+      "ru": "Демонстрационный объект. В реальном каталоге будут фотографии и проверенные сведения об объекте.",
+      "de": "Beispielobjekt. Echte Angebote enthalten Fotos und überprüfte Objektdaten.",
+      "en": "Example property. Real listings will include photos and verified property details."
+    }
+  },
+  {
+    "id": "VZ-003",
+    "city": "budva",
+    "place": "Babin Do",
+    "price": 189000,
+    "area": 61,
+    "beds": 1,
+    "floor": 4,
+    "status": "available",
+    "parking": true,
+    "features": [
+      "sea",
+      "terrace",
+      "parking"
+    ],
+    "images": [
+      "/static/assets/coast-demo.svg"
+    ],
+    "title": {
+      "ru": "Квартира с террасой",
+      "de": "Apartment mit Terrasse",
+      "en": "Apartment with terrace"
+    },
+    "description": {
+      "ru": "Демонстрационный объект. В реальном каталоге будут фотографии и проверенные сведения об объекте.",
+      "de": "Beispielobjekt. Echte Angebote enthalten Fotos und überprüfte Objektdaten.",
+      "en": "Example property. Real listings will include photos and verified property details."
+    }
+  }
+]

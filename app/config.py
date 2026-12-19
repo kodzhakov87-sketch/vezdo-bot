@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     payment_instructions: str = "Свяжитесь с администратором для получения реквизитов."
     support_contact: str = "@vezdo_support"
     support_enabled: bool = False
+    estate_public_url: str = ""
+    estate_database_path: Path = Path("data/estate.db")
 
     @field_validator("google_sheet_id", mode="before")
     @classmethod
